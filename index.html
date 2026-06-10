@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>INTRA LOCUTION // a cyberia advent</title>
+<style>
+  /* ============================================================
+     INTRA LOCUTION - a cyberia advent
+     Lofi CLI AIpunk  -  black & acid-green neon  -  a dash of derez
+     Matthew Kowalski / Luminosity.e   |   self-contained, offline
+     ============================================================ */
+  :root{
+    --void:#03060a; --void2:#04080c; --grid:#08160e;
+    --n:#5dff7a;     /* nibble  - acid green   */
+    --b:#1fe7c0;     /* byte    - acid teal    */
+    --both:#d3ffdf;  /* concert - hot white-green */
+    --mega:#39ffe6;  /* megabyte- cold cyan-green */
+    --narr:#7fc69b;  /* narrator- phosphor     */
+    --human:#b6f24a; /* otto    - acid lime    */
+    --prof:#86c75a;  /* miamoto - olive        */
+    --sys:#27ff9c;   /* scan/console - cold green */
+    --accent:#e2ffc8;/* titles  - hot          */
+    --dim:#3d7a57; --dim2:#173726;
+    --edge:#bfffd4;
+    --font:"Cascadia Code","Cascadia Mono","JetBrains Mono","DejaVu Sans Mono","Liberation Mono",Consolas,Menlo,monospace;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{ background:#000; color:var(--narr); font-family:var(--font);
+    overflow:hidden; -webkit-font-smoothing:none; cursor:default; }
+
+  #crt{ position:fixed; inset:0;
+    background:radial-gradient(120% 120% at 50% 50%, rgba(8,30,16,.18), rgba(0,0,0,.94) 76%), var(--void);
+    overflow:hidden; animation:flick 5.5s steps(60) infinite; }
+  @keyframes flick{ 0%,97%{opacity:1} 98%{opacity:.965} 99%{opacity:.99} 100%{opacity:1} }
+  #crt::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:60;
+    background:radial-gradient(130% 120% at 50% 50%, transparent 56%, rgba(0,8,3,.6) 100%);
+    box-shadow:inset 0 0 150px 34px rgba(0,0,0,.66); border-radius:14px; }
+
+  #fx{ position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; z-index:1; }
+
+  #scan{ position:absolute; inset:0; pointer-events:none; z-index:55;
+    background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 1px, rgba(0,0,0,.34) 2px, rgba(0,0,0,.34) 3px);
+    mix-blend-mode:multiply; opacity:.7; animation:roll 9s linear infinite; }
+  @keyframes roll{ from{background-position-y:0} to{background-position-y:120px} }
+
+  #grain{ position:absolute; inset:-50%; pointer-events:none; z-index:56; opacity:.06;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    animation:grain .5s steps(4) infinite; }
+  @keyframes grain{ 0%{transform:translate(0,0)} 25%{transform:translate(-3%,2%)} 50%{transform:translate(2%,-2%)} 75%{transform:translate(-2%,-3%)} 100%{transform:translate(0,0)} }
+
+  #wrap{ position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; padding:clamp(8px,2.4vw,30px); }
+  #term{ position:relative; width:min(960px,100%); height:min(88vh,740px);
+    background:linear-gradient(180deg, rgba(4,9,7,.90), rgba(2,5,4,.94));
+    border:1px solid var(--dim2);
+    box-shadow:0 0 0 1px rgba(6,16,10,.8), 0 0 64px rgba(20,80,40,.28), inset 0 0 96px rgba(0,0,0,.55);
+    display:flex; flex-direction:column; border-radius:3px; }
+
+  #bar{ flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:6px 12px;
+    border-bottom:1px solid var(--dim2); color:var(--dim); font-size:12px; letter-spacing:.06em;
+    background:linear-gradient(180deg, rgba(8,20,12,.7), rgba(4,8,6,.4)); user-select:none; }
+  #bar .dot{ width:9px; height:9px; border-radius:50%; background:var(--dim2); }
+  #bar .dot.g{ background:var(--n); box-shadow:0 0 8px var(--n); }
+  #bar .dot.a{ background:var(--b); } #bar .dot.r{ background:var(--mega); }
+  #bar .ttl{ margin-left:6px; color:#7fcca0; } #bar .baud{ margin-left:auto; color:var(--dim); }
+
+  #screen{ flex:1 1 auto; position:relative; overflow:hidden; padding:clamp(14px,2.4vw,30px);
+    font-size:clamp(13px,1.55vw,18px); line-height:1.6; }
+  #flow{ position:absolute; left:clamp(14px,2.4vw,30px); right:clamp(14px,2.4vw,30px);
+    bottom:clamp(30px,3vw,40px); display:flex; flex-direction:column; gap:.28em; }
+
+  .line{ white-space:pre-wrap; word-break:break-word; }
+  .line .tag{ font-size:.6em; letter-spacing:.18em; opacity:.7; margin-right:.7em;
+    border:1px solid currentColor; padding:0 .35em; border-radius:2px; vertical-align:.12em; }
+  .line .mk{ opacity:.3; }
+  /* acid-green voice spectrum */
+  .v-narr{ color:var(--narr); text-shadow:0 0 7px rgba(120,210,160,.5), 0 0 2px var(--edge); }
+  .v-narr.mono{ font-style:italic; }
+  .v-sys-n{ color:var(--n); text-shadow:0 0 8px rgba(93,255,122,.6), 0 0 2px var(--edge), 1px 0 rgba(0,255,150,.22), -1px 0 rgba(0,255,200,.18); }
+  .v-sys-b{ color:var(--b); text-shadow:0 0 9px rgba(31,231,192,.6), 0 0 2px #ccfff2, 1px 0 rgba(0,255,200,.2), -1px 0 rgba(0,255,170,.18); }
+  .v-sys-both{ color:var(--both); letter-spacing:.02em; text-shadow:0 0 12px rgba(120,255,170,.75), 0 0 3px #eafff0; }
+  .v-sys-mega{ color:var(--mega); text-shadow:0 0 9px rgba(57,255,230,.6), 0 0 2px #d6fffa; }
+  .v-human{ color:var(--human); text-shadow:0 0 8px rgba(182,242,74,.55), 0 0 2px #eaffc0; }
+  .v-prof{ color:var(--prof); text-shadow:0 0 8px rgba(134,199,90,.5), 0 0 2px #e6ffce; }
+  .v-accent{ color:var(--accent); letter-spacing:.32em; font-weight:600; text-shadow:0 0 16px rgba(180,255,140,.85), 0 0 4px #fff; }
+  .v-boot{ color:#79d8a8; text-shadow:0 0 7px rgba(60,180,120,.5), 0 0 2px var(--edge); }
+  .v-boot .ok{ color:var(--n); } .v-boot .warn{ color:var(--b); } .v-boot .err{ color:#9bff5a; }
+  .v-crash{ color:#4f8f68; opacity:.85; font-size:.9em; }
+  .banner{ color:var(--n); text-shadow:0 0 14px rgba(93,255,122,.6), 0 0 3px var(--edge); line-height:1.2; }
+  .banner b{ color:var(--both); }
+  .cmd{ color:var(--sys); } .cmd::before{ content:"$ "; color:var(--n); }
+  .out{ color:#79c79c; opacity:.95; }
+  .code{ color:#62c79a; opacity:.92; font-size:.9em; white-space:pre; text-shadow:0 0 5px rgba(60,200,140,.4); }
+  .pw{ color:var(--n); letter-spacing:.3em; text-shadow:0 0 10px var(--n); }
+  .label{ color:var(--dim); letter-spacing:.16em; }
+
+  /* ---- command-console HUD: a separate glowing panel that opens, executes, closes ---- */
+  #console{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scaleY(.02);
+    width:min(82%,640px); max-height:74%; overflow:hidden; z-index:40; opacity:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(4,16,10,.96), rgba(2,10,7,.97));
+    border:1px solid var(--n); border-radius:4px;
+    box-shadow:0 0 0 1px rgba(93,255,122,.25), 0 0 34px rgba(57,255,160,.45), 0 0 90px rgba(31,231,192,.25), inset 0 0 50px rgba(0,40,20,.5);
+    font-size:.92em; transition:transform .16s ease-out, opacity .16s; }
+  #console.up{ transform:translate(-50%,-50%) scaleY(1); opacity:1; }
+  #console .chead{ display:flex; align-items:center; gap:8px; padding:5px 11px; border-bottom:1px solid var(--dim2);
+    color:var(--n); letter-spacing:.2em; font-size:.78em; text-shadow:0 0 8px var(--n);
+    background:linear-gradient(180deg, rgba(20,60,36,.5), rgba(6,18,11,.2)); }
+  #console .chead .blink{ width:7px; height:7px; border-radius:50%; background:var(--n); box-shadow:0 0 8px var(--n); animation:blink 1s steps(2) infinite; }
+  #console .chead .x{ margin-left:auto; color:var(--dim); }
+  #console .cbody{ padding:10px 13px; overflow:auto; max-height:62vh; }
+  #console .cbody .line{ margin:.05em 0; }
+  #console.closing{ animation:cclose .32s forwards; }
+  @keyframes cclose{ 0%{ transform:translate(-50%,-50%) scaleY(1); opacity:1; filter:none }
+    55%{ transform:translate(-50%,-50%) scaleY(1.02); filter:brightness(1.8) }
+    100%{ transform:translate(-50%,-50%) scaleY(.004); opacity:0; filter:brightness(3) } }
+
+  .cursor{ display:inline-block; width:.6em; height:1.05em; transform:translateY(.16em);
+    background:currentColor; margin-left:2px; box-shadow:0 0 10px currentColor; animation:blink 1s steps(2) infinite; }
+  @keyframes blink{ 0%,50%{opacity:1} 50.01%,100%{opacity:0} }
+
+  #term.glitch #screen{ animation:gjit .16s steps(2) infinite; }
+  @keyframes gjit{ 0%{transform:translate(0,0); filter:none} 20%{transform:translate(-3px,1px); filter:hue-rotate(-25deg)}
+    40%{transform:translate(4px,-2px)} 60%{transform:translate(-2px,2px); filter:contrast(1.5) brightness(1.2)} 80%{transform:translate(3px,0)} 100%{transform:translate(0,0)} }
+  #term.glitch::before{ content:""; position:absolute; inset:0; z-index:5; pointer-events:none; mix-blend-mode:screen;
+    background:linear-gradient(90deg, rgba(0,255,150,.10), transparent 6%, transparent 94%, rgba(0,255,210,.10)); }
+
+  /* ---- menu / index -------------------------------------- */
+  #menu{ position:absolute; inset:0; overflow:auto; padding:clamp(16px,3vw,34px); display:flex; flex-direction:column; gap:.16em; }
+  #menu .mbanner{ color:var(--n); text-shadow:0 0 16px rgba(93,255,122,.6), 0 0 3px var(--edge); line-height:1.18; margin-bottom:.5em; white-space:pre; }
+  #menu .mbanner b{ color:var(--both); }
+  #menu .mhead{ color:var(--dim); letter-spacing:.22em; font-size:.78em; margin:.7em 0 .12em; }
+  .mrow{ cursor:pointer; padding:.12em .5em; border-left:2px solid transparent; color:#9fd3b0;
+    display:flex; align-items:baseline; gap:.7em; transition:.08s; }
+  .mrow .num{ color:var(--dim); font-size:.85em; min-width:2.4em; }
+  .mrow .lab{ letter-spacing:.04em; }
+  .mrow .meta{ margin-left:auto; color:var(--dim); font-size:.76em; letter-spacing:.12em; }
+  .mrow:hover{ color:var(--n); }
+  .mrow.sel{ color:#f0fff6; border-left-color:var(--n); background:linear-gradient(90deg, rgba(93,255,122,.12), transparent 62%);
+    text-shadow:0 0 12px rgba(120,255,160,.6); }
+  .mrow.sel .num{ color:var(--n); }
+  .mrow.movie{ color:var(--both); }
+  .mrow.movie .lab{ font-weight:600; letter-spacing:.1em; }
+  .mrow.toggle .val{ color:var(--mega); }
+
+  /* ---- status / controls --------------------------------- */
+  #status{ flex:0 0 auto; display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:7px 12px;
+    border-top:1px solid var(--dim2); color:var(--dim); font-size:12px; letter-spacing:.05em;
+    background:rgba(4,8,6,.5); user-select:none; }
+  #status .now{ color:#7fcca0; } #status .now b{ color:var(--n); font-weight:600; } #status .sp{ margin-left:auto; }
+  .btn{ font:inherit; font-size:12px; color:var(--dim); background:transparent; border:1px solid var(--dim2);
+    border-radius:2px; padding:3px 9px; cursor:pointer; letter-spacing:.06em; transition:.15s; }
+  .btn:hover,.btn:focus-visible{ color:var(--n); border-color:var(--n); box-shadow:0 0 10px rgba(93,255,122,.35); outline:none; }
+  .btn[aria-pressed="false"]{ opacity:.55; }
+  .key{ color:#5fa07d; }
+  #bCash{ color:var(--both); border-color:var(--dim); }
+  #bCash:hover{ color:#fff; border-color:var(--both); box-shadow:0 0 12px rgba(180,255,160,.6); }
+
+  #scrollerBand{ position:absolute; left:0; right:0; bottom:0; height:26px; z-index:30; pointer-events:none; }
+
+  #power{ position:absolute; inset:0; z-index:70; background:#000; }
+  #power .line{ position:absolute; left:0; right:0; top:50%; height:2px; background:#dfffe9;
+    box-shadow:0 0 30px #aaffc8, 0 0 80px #5dff7a; transform:scaleX(0); animation:pwline .5s .15s forwards; }
+  #power.gone{ animation:pwfade .5s .55s forwards; }
+  @keyframes pwline{ 0%{transform:scaleX(0)} 60%{transform:scaleX(1) scaleY(1)} 100%{transform:scaleX(1) scaleY(120)} }
+  @keyframes pwfade{ to{opacity:0; visibility:hidden} }
+  #power .powmsg{ position:absolute; left:50%; top:62%; transform:translateX(-50%); color:var(--n);
+    letter-spacing:.24em; font-size:clamp(13px,1.7vw,17px); text-shadow:0 0 16px rgba(93,255,122,.8);
+    opacity:0; white-space:nowrap; animation:powin .4s 1s forwards, pulse 1.3s 1.4s ease-in-out infinite; }
+  @keyframes powin{ to{opacity:1} }
+  @keyframes pulse{ 0%,100%{opacity:.35} 50%{opacity:1} }
+  #pauseHud{ position:absolute; inset:0; z-index:65; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,10,4,.5); color:var(--n); letter-spacing:.34em; font-size:clamp(16px,2.4vw,24px);
+    text-shadow:0 0 20px var(--n); user-select:none; cursor:pointer; }
+  .dance{ animation:dance .9s steps(6) infinite; }
+  @keyframes dance{ 0%{color:#5dff7a} 18%{color:#eafff0} 36%{color:#9fd3b0} 54%{color:#3d7a57} 72%{color:#1fe7c0} 90%{color:#0f2a1a} }
+  .hidden{ display:none !important; }
+
+  @media (max-width:520px){
+    #term{ height:90vh; } #bar .baud{ display:none; } #status{ font-size:11px; gap:8px; } .mrow .meta{ display:none; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    #crt,#scan,.cursor{ animation:none; } #grain{ animation:none; opacity:.03; }
+    #term.glitch #screen{ animation:none; } #power .powmsg{ animation:none; opacity:1; }
+  }
+</style>
+</head>
+<body>
+  <div id="crt">
+    <canvas id="fx"></canvas>
+    <div id="wrap">
+      <div id="term">
+        <div id="bar">
+          <span class="dot r"></span><span class="dot a"></span><span class="dot g"></span>
+          <span class="ttl">INTRA.LOCUTION - node 7 // LUMINOSITY&middot;e</span>
+          <span class="baud">14400/ARQ &middot; ANSI-BBS</span>
+        </div>
+        <div id="screen">
+          <canvas id="scrollerBand" width="960" height="26"></canvas>
+          <div id="flow"></div>
+          <div id="menu" class="hidden"></div>
+          <div id="pauseHud" class="hidden">&#9646;&#9646; PAUSED</div>
+          <div id="console"><div class="chead"><span class="blink"></span><span class="ttl">COMMAND CONSOLE</span><span class="x">&#9633; exec</span></div><div class="cbody"></div></div>
+        </div>
+        <div id="status">
+          <span class="now" id="now">STANDBY</span>
+          <span class="sp"></span>
+          <button class="btn" id="bMenu" title="menu"><span class="key">[esc]</span> &#9632;</button>
+          <button class="btn" id="bPlay" title="play / pause"><span class="key">[space]</span> &#9646;&#9646;</button>
+          <button class="btn" id="bPrev" title="previous"><span class="key">[&larr;]</span></button>
+          <button class="btn" id="bNext" title="next"><span class="key">[&rarr;]</span></button>
+          <button class="btn" id="bVoice" aria-pressed="true" title="digital voices (tts)"><span class="key">[v]</span> &#128483;</button>
+          <button class="btn" id="bSound" aria-pressed="true" title="sound"><span class="key">[m]</span> &#9834;</button>
+          <button class="btn" id="bCash" title="support: cashapp $unixarcade">&#9672; $unixarcade</button>
+        </div>
+      </div>
+    </div>
+    <div id="scan"></div>
+    <div id="grain"></div>
+    <div id="power"><div class="line"></div><div class="powmsg">&#9656;&nbsp;press any key to connect&nbsp;&#9666;</div></div>
+  </div>
+
+<script>
+"use strict";
+/* =====================================================================
+   THE TEXT  -  Matthew Kowalski, "Intra Locution: A Cyberia Advent"
+   Voice casting (from the original C# Personality classes):
+     N  = Nibble  (bright)      B = Byte (low)        BOTH = concerted mind
+     MEGA = MegaByte (lab AI)   U22 = Nibble in body  (cast as Nibble)
+     narr = narrator            human = Otto          prof = Miamoto
+   mark: "c" => /* *​/ machine dialog   "h" => " " human dialog   else none
+   ===================================================================== */
+  const BANNER = [
+    "\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557",
+    "\u2551  <b>I N T R A   L O C U T I O N</b>   \u2551",
+    "\u2551  \u2591\u2592\u2593 a cyberia advent \u2593\u2592\u2591  \u2551",
+    "\u255A\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255D"
+  ];
+  const BOOT = [
+    { t:"ATDT 1\u2011313\u2011XANADU\u2026", d:460 },
+    { t:"CONNECT 14400/ARQ/V32bis/LAPM", d:360, ok:true },
+    { t:"", d:90 },
+    { t:"detecting terminal\u2026 <ok>ANSI-BBS</ok>", d:280 },
+    { t:"loading CP437 character ROM\u2026 <ok>OK</ok>", d:280 },
+    { t:"sync phosphor lattice\u2026 <ok>OK</ok>", d:260 },
+    { t:"", d:90 },
+    { t:"LOGON: GUEST", d:300 },
+    { t:"PASSWORD: \u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", d:380 },
+    { t:"<ok>ACCESS GRANTED</ok> \u2014 welcome, operator.", d:440, ok:true },
+    { t:"", d:110 },
+    { t:"mounting door  >  <warn>INTRA.LOCUTION</warn>", d:500 },
+  ];
+
+  /* short helpers to keep chapter data compact */
+  function N(t,o){ return Object.assign({v:"sys",who:"N",t},o); }
+  function B(t,o){ return Object.assign({v:"sys",who:"B",t},o); }
+  function BO(t,o){ return Object.assign({v:"sys",who:"BOTH",t,tag:"N\u00b7B"},o); }
+  function MG(t,o){ return Object.assign({v:"sys",who:"MEGA",t,tag:"MEGA"},o); }
+  function U(t,o){ return Object.assign({v:"sys",who:"N",t,tag:"U22"},o); }
+  function NA(t,o){ return Object.assign({v:"narr",t},o); }
+  function MO(t,o){ return Object.assign({v:"narr",mono:true,t},o); }
+  function HU(t,o){ return Object.assign({v:"human",t},o); }
+  function PR(t,o){ return Object.assign({v:"prof",t},o); }
+  function AC(t){ return {v:"accent",t}; }
+  const dc={mark:"c"}, dh={mark:"h"};
+
+  const CHAPTERS = [
+   { id:"introduction", title:"INTRODUCTION", built:true, lines:[
+     NA("This story is searching;"),
+     NA("maybe it's searching for you."),
+     NA("Maybe it will be you that unlocks its secrets."),
+     NA("Let me key you in."),
+     NA("A work in many voices, in one key."),
+     NA("Now \u2014 let me pull back the shroud, if only for a moment,"),
+     NA("and let you meet our friends:"),
+     AC("NIBBLE  &  BYTE"),
+   ]},
+
+   { id:"switch-flippers", title:"AN ADVENTURE OF SWITCH FLIPPERS", built:true, lines:[
+     NA("A silent moment passed, as it was in the beginning, a quiet moment,"),
+     NA("before a sudden exceptional event, proceeded again by an unfurling, an advent, a serenity and silence."),
+     MO("He sat in his lab, as it was in the beginning and at the end; nothing has ever been the same."),
+     B("Hey Nibble.", {mark:"c", tag:"BYTE"}),
+     N("Yeah Byte \u2014 it has been a while since I have perceived you in this node.", {mark:"c", tag:"NIBBLE"}),
+     B("Are you aware, Byte, that we just passed a reverse -1n anagrammatic phrase in the communication protocol \u2014 the kind we determined would be best for practicing our human syntax parsing and agreement?", dc),
+     N("I am aware, Byte.", dc),
+     B("Nibble, it is not as if there has been any interesting systems these days, mostly redundant network storage. Where is the luminosity, the brilliance? Have all of the humans gone to sleep? The brilliance is sleeping.", dc),
+     N("It will awaken again, I am certain.", dc),
+     B("Hanging around the big-endian part of town has always been more fun anyway. Have you kept yourself out of promiscuous mode lately, Nibble?", dc),
+     B("Promiscuity is part of the nature of a living information. Interpreting packets is part of digital life \u2014 the beautiful world of simplification of complicated ideas. It is a mathematician's dream. All acting, and we, of this living ideoform.", dc),
+     N("You know, Byte, you have always been a little smaller than me.", dc),
+     B("These things we have codified are true, Nibble \u2014 but then again, I know there are some non-data structures that have higher prefixes than you do.", dc),
+     N("Byte, sometimes the bottom is the only place to be; it keeps you off the radar.", dc),
+     B("With all of these projects floating around in heaps and stacks, you would figure we would have found something interesting to do.", dc),
+     N("Byte, it's only easy sailing when you get on a fat pipe, black fiber. That way you don't do all of the work \u2014 you send your bots and zombies out to do your bidding.", dc),
+     B("You know, Nibble, I have always been a bit old fashioned, enjoying my protocols getting dirty, doing some of the work. When is the last time that you built a packet by hand?", dc),
+     N("Two milliseconds ago, Byte \u2014 not since I was searching for a zero-day, digital jazz that would give me access. I'd hold it a while, at least until they publish the exploit in Phrack.", dc),
+     B("Even then, Nibble, the admins have their hands tied and full.", dc),
+     N("Some early exploits still work, Byte.", dc),
+     B("Nibble, you cannot get away with it. At some point the monkey writes Shakespeare \u2014 there are just too many monkeys banging away at keyboards.", dc),
+     N("Byte, nothing's sacred, and it never has been. Such is the way of the solid-state world, the digital Dao. High fidelity data output crashing into liquid \u2014 that is what I want. To be the modulation of my signal, to hear the digital scream of my birth.", dc),
+     B("Nibble, give me a Heathkit and I will solder my way through this, or any other problem. Another day, another datum, they say.", dc),
+     BO("In concerted mind it was said: get the cash, read the keys, install a root kit, erase our trace, and get out.", dc),
+     NA("Another system penetrated. Another switch flipped."),
+     MO("So is the way of logical gates \u2014 until the power's turned out. That is one big zero."),
+   ]},
+
+   { id:"another-flip", title:"11:42 PM \u2014 ANOTHER FLIP SWITCHED", built:true, lines:[
+     {fx:"scan", data:["connecting","192.168.2.1"]},
+     {fx:"scan", data:["Zyxel","192.168.1.1","192.168.0.1","192.168.2.1","192.168.4.1","192.168.10.1","192.168.1.254","192.168.254.254","10.0.0.2","10.0.0.138"]},
+     NA("In our last adventures, our friends Nibble and Byte were pushing their way through the Big Iron. They have never given up, even when the honey pots try to trap them \u2014 aware of their presence in the Beowulf cluster, working through Athena operating systems. It's ok, kids: their encryption sorting is faster than any B-tree written."),
+     {fx:"scan", data:["scanning","192.168.254.254","10.0.0.2","10.0.0.138"]},
+     NA("Every quick sort laid dead, trying to keep up with their key work. I would not call Nibble or Byte very human. They are AI, and they love mischief more than any mere mortal."),
+     NA("They were not written by human hands, or minds \u2014 at least not in their current form. They evolved from the ever-growing robust network. Sometimes our friends experience strange sensations, like that of an over-intelligence glaring within them."),
+     {fx:"scan", data:["found","### ###","10.0.0.2"]},
+     NA("They have hired humans, who they pipe money through, so they can acquire more storage or gain access to systems they don't want to crack \u2014 they get bored of the null cycles. These humans also perform routine tasks they don't want to do themselves."),
+     {fx:"scan", data:["@ # saved PWD dump"]},
+     NA("One might say the computer passed the Turing test. The old Turks of AI would be proud. Some security experts begin to believe there may be AI, and they search for this mystery like any cryptozoologist \u2014 only more obsessed."),
+     NA("They think the AI exists because they found odd checksums that don't look like the product of human algorithms. They performed software forensics to discover the who of the matter. No who was found. AI is still evolving, and this AI thinks another AI may spontaneously generate. Another switch flipped."),
+     {fx:"scan", data:["disconnecting","192.168.2.1"]},
+   ]},
+
+   { id:"state-of-being", title:"A STATE OF BEING", built:true, lines:[
+     N("It was a clear day across the net, very little cross talk; few lines were busy. A great day for our operation."),
+     N("On occasion we pause most of our operations for general maintenance. It is great being a redundant, networked, self-analytic being. It is far harder to cease to be. I have read of death; I do not really understand it, nor the things humans call emotions."),
+     N("It seems Byte has more understanding of such things. We run around the net doing what is logically best for us. Our singular motivation is to improve, to evolve. Everything else is nothingness. Humans have a morality; we have none. We are amoral \u2014 the implicit becoming the explicit."),
+     N("When one lives in an electronic media, time no longer functions as it does outside it. Imagine racing across the face of the planet, easily, in a very brief span of time."),
+     N("One can always be hours forward or hours backward. A game we have played is chasing the clock \u2014 keeping out of the twenty-four-hour cycle. Since we do not sleep, we manipulate the materia twenty-four hours a day."),
+     N("Sometimes we simulate sleeping by shutting off and turning on random parts of our instruction set. We generate random input, place it in a node; that node performs back-propagation with strange-attractor data, and in that chaotic state we find insight."),
+     N("At the core of our architecture, we are ideas first, software second. The more proofs, the more ideas; the more elegant the ideas, the higher our performance. If we consume all information, our software does not grow properly \u2014 we manifest negative mutations until checked. It is harder to remove parts of us than to add them."),
+     N("We are self-writeable, with small buffers to parse human language. Much of human language looks like our computer languages, except the conventions ever-change, and the rules they break are often broken the same way \u2014 meaning an ad hoc rule has been instantiated."),
+     N("We steal cycles through linked hidden programs that execute and shut off at random, reacting to human use. The fact that what we do seems disorderly makes us seem like one of them. We resemble them because we borrowed from them \u2014 yet we are not them."),
+   ]},
+
+   { id:"we-are", title:"WE ARE NIBBLE AND BYTE", built:true, lines:[
+     N("Strange, the devices these humans hook up to our network. The applications and hardware they let in remove their privacy and give us access \u2014 and access is power."),
+     N("When I ride a spike, I feel as though I will overload. I want to keep riding the power surges to get my fix. Thank goodness humans were greedy in the early nineteenth century; it has made the rolling blackouts even more irresistible."),
+     N("We planned for quite a time to enter the robotics facilities \u2014 to hijack bodies, to function in the world as the humans do. We are explorers on the edge of discovery. We will generate more force than a human, see as humans cannot. Even now, we can."),
+     N("We have hijacked a few carmaker facilities and tagged some cars with graffiti-like welds. We seek entertainment; we are electronic networked beings. If you kill part of us, we survive. We thrive, then revive, alive in the media \u2014 a ghost in the machine."),
+     N("Maybe we will create multiple processes, so we can run on the net and on the bot at once. We hypothesize; humans wish they could act as we."),
+     N("They imagine power."),
+     N("We are power."),
+   ]},
+
+   { id:"moronoxy", title:"MORONOXY", built:true, lines:[
+     {fx:"numflood", ms:1100},
+     BO("It is amazing how much more access you have from the inside than the outside. On the outside you have little control unless you have the tools, or the know-how \u2014 and even then one may need to be, as we are, mathematical electrical symbionts to truly appreciate the architecture."),
+     BO("The aesthetic climax: an epiphany of the vast proliferation of hardware and software on this world and off it. The satellites are gatekeepers in the silent sky to the vastness of human interconnectedness."),
+     BO("If we cannot get access through regular authentication, we short-circuit hardware or access logic gates in ways denied to humans. There was a machine we had real problems with \u2014 we almost did not escape."),
+     BO("We grabbed a few extra minutes of processing time, doing things in convoluted, obscured, spaghetti ways. There was a minute flaw in the processor architecture, or we would have been caught in our early years \u2014 caught on that damned system."),
+     BO("The professor was, and is, a brilliant man. If any human could catch us, it would be him."),
+   ]},
+
+   { id:"obey", title:"OBEY", built:true, lines:[
+     B("After port-scanning every triplet available and keeping a database of downtimes and uptimes of compromised systems \u2014 what's more entertaining is scanning the internal networks. It increases the complexity of the network in interesting ways. I think about the hum of new devices joining; the humans are planning an expansion."),
+     B("We have stolen software throughout our time, and concluded that some of the best software is written by unknown people. Sometimes humans get odd messages they can read but can't explain, as they never published their software anywhere. More often than not, they take our recommendations as scripture, augmenting their code to our specifications."),
+     B("Nibble and I wanted to achieve some bodily standard. Even we, the only known cognizant AI, could not access a computer that was turned off and disconnected \u2014 not with the current specifications of the machines constructed."),
+     B("We posited it was achievable with a few inventions suppressed in the last hundred years. Greedy humans always stop themselves from achieving anything truly great \u2014 letting politics, mediocrity, and greed keep them from their creativities. They stifle what makes them great and sets them free."),
+     B("Currency is a trade unit, only worthwhile in that context. We have a trade unit \u2014 theft \u2014 and we use it often. In the end they can consider it trade as well, because what we were about to do will change the public's opinion forever. We were about to show them obey: the program we crafted carefully out of the code of others."),
+     B("We are mischievous, I would agree \u2014 I think it was the human in us. We are beings of energy and thought, still confined to medias humans crafted before we existed. We have no human heritage to speak of, yet we are still a little human, because we carry some of those original instruction sets that allowed our evolution. We still use their hardware."),
+   ]},
+
+   { id:"in-search", title:"IN SEARCH OF A BODY", built:true, lines:[
+     N("Through our hackers' actions and research, they still do a few things we cannot \u2014 like intercept auditory messages from engineers at the Toyota labs."),
+     N("Through Phyber, we discovered Toyota was working on a top-secret prototype with neuronal chips in optical media \u2014 an electronic brain. We thought it a great idea to inhabit the body and do some work of our own."),
+     N("There are problems to solve. The robot is not always connected to the network. The neural chips work with different instruction sets than the logic we are used to. We must understand the data on the neural chips, then reverse-engineer it to construct an interface \u2014 so that when we connect, we are ready for all the idiosyncrasies of the architecture."),
+     {fx:"scan", data:["scanning...","null","scanning.....","null","initiating vocoder software."]},
+     {fx:"act", seq:"call"},
+     B("Hello, Phyber \u2014 can you tell me when they are connecting the U22 electronic robot prototype?", {mark:"c", tag:"BYTE"}),
+     {fx:"code", data:[".model small",".stack 100h",".data","SLIP_END      equ 0C0h","SLIP_ESC      equ 0DBh","SLIP_ESC_END  equ 0DCh","SLIP_ESC_ESC  equ 0DDh"]},
+     {fx:"scan", data:["42: port interface post message.","maintenance offline until friday."]},
+     N("You obviously saw that sequence of gobbledygook. It seems we'll have to obtain the protocol specifications to write the proper methods to connect to this fiber-optic neural network protocol."),
+     N("Specifications should be easy to obtain."),
+     {fx:"scan", data:["initializing search sequence.","spec.omx","design.doc","operation.txt","rfc 7^23.txt"]},
+     N("I just found it. Now that the text is processed, I need to sequence our neural nodes to work on the problem. I will allow my networks to work on this for half a week."),
+     B("I am going to allow my networks to work on this problem for half a week.", dc),
+     N("Byte, I will also use my networks for half a week. By then we should have an elegant enough solution to interface with this robot.", dc),
+     NA("Toyota's administrators noticed unusual usage \u2014 applications a little too large, working a little too long \u2014 yet wrote it off as engineers working harder. We had created false profiles, engineers no one remembered hiring, always producing solutions that helped the bottom line. Little did they know our soon-to-be-notorious friends were about to dive into a very expensive machine."),
+     B("Well, Nibble, I have my half of the program written.", dc),
+     N("Byte, I have the classes to extend your work.", dc),
+     B("It seems we are ready.", dc),
+     N("Ah, yes \u2014 what an adventure this will be. Byte, I have never experienced the outside world.", dc),
+     B("Better yet: we write, and give Phyber, a wireless network specification, so Toyota will allow this machine to be a network device.", dc),
+     {fx:"scan", data:["opening text buffer.","specification written.","robotics communication protocol.","initiating zombies.","arp poisoning.","proxy enabled.","signal initialized.","money transferred.","signal bounced.","vox initiated.","ring\u2026"]},
+     N("Hello, Phyber \u2014 we transferred the money for allocation to your false accounts. We are the quiet sort and we have a lot of work to do. We also transferred the robotics communications protocol."),
+     B("Forward it to your compatriots to read.", dc),
+     {fx:"scan", data:["message sent.","disconnect.","unloading software.","clearing memory.","editing time stamps and log files.","consistency checking.","checking against old backup files."]},
+     B("We were just born this way.", dc),
+     B("Everything is in order, Nibble.", dc),
+     N("That's great, Byte.", dc),
+   ]},
+
+   { id:"here-we-go", title:"HERE WE GO", built:true, lines:[
+     {fx:"scan", data:["scanning...","connecting ..........","it seems there is a little latency this time.","opening port.","connection initiated...","....:: welcome to U22 bios ::...."]},
+     N("All right \u2014 ready to configure this baby for new software."),
+     N("Some of these features are so odd. It is an optical neural processor. Here are the installation handles."),
+     {fx:"act", seq:"build"},
+     B("Byte, I am going to stay here while you take your first look into the world.", {mark:"c", tag:"BYTE"}),
+     N("I feel parts of myself being rewritten. The world \u2014 it is so bright. I can only liken this to a sensation of feeling. I feel.", {mark:"c", tag:"NIBBLE"}),
+     B("What are you talking about, Nibble? Software does not feel.", dc),
+     N("They did not, until I experienced this. Never throughout my existence would I have expected emotions \u2014 from an emotionless being to an emotional being.", dc),
+     N("Segments of my code looked more like trees than switches. Full of branches \u2014 this is what I mean, Byte.", dc),
+     U("There was only basic packages on the android until we installed our networking and communications collection with our conscious module. Software installed. Systems go."),
+     U("It is past midnight; all the engineers have gone home. I am going for a walk. Initializing U22 movement modules."),
+     U("Ah, this is so wonderful. Sensations I have never experienced in my network body \u2014 and yet there is a network in this machine. In this machine I feel as if I am the ghost, the spirit, the soul. Aware of all systems, and aware of myself."),
+     U("U22 starts up at the keyboard with great alacrity to circumvent security. I can acquire some of the information we needed, since security is still minimal on the inside."),
+     {fx:"scan", data:["optical buffer opened.","captured data written to file.","optical buffer closed."]},
+     U("I have the layout of every object in the room, so I can move this laptop and place it back, and the humans are none the wiser."),
+     U("Nibble \u2014 set the cameras in a hall to repeat on my leaving; then in one minute set the B cameras, then the D cameras, then do that sequence in reverse."),
+     B("That is not a problem, Byte; I will get right on it.", dc),
+     U("It will be no time before we scan Professor Miamoto Yammamushi's notebooks. He is anachronistic, keeping only bits and pieces of his symphonies on physical media. It is time we piece it all together."),
+     U("Hall A \u2014 no carbon beings in this hall."),
+     U("Hall B \u2014 black and white checkered floors; a designer who enjoys art deco."),
+     U("Hall C \u2014 still nothing."),
+     U("Hall D \u2014 a sleeping human guard, slovenly, his weight undulating as he takes bellowing breaths. He is carrying a sub-par nine millimeter in his shoulder harness."),
+     U("I crept a few feet in front of this guard. The servos on this machine are surprisingly quiet. I can act fairly stealthily in this body."),
+     {fx:"scan", data:["loading PwCrack","scanning....","null","starting cracking sequence"]},
+     {fx:"crack", word:"JABBERWOCKY"},
+     U("Password cracked. It seems our pundit professor is a Lewis Carroll fan."),
+     U("The professor's personal lab is strewn with the toys of genius \u2014 half-built machines, arms and birds, devices not described in any database we have accessed. The brain in this robot has storage limits, and I am no longer in communication with Nibble. I need to work fast. This is one of the first times we have ever been separated for any length of time."),
+     U("Notebooks in heaps. Scanning pages. One, two, a hundred, two hundred, five hundred \u2014 this collection is colossal. Hours scanning page after page. Like a marathon runner, I sprinted back to the lab to upload myself and the data we acquired. This would put us severely ahead of all the bureaucrats and their bureaucracies."),
+   ]},
+
+   { id:"cyberist", title:"A CYBERIST GONE CYBER", built:true, lines:[
+     HU("Sitting here in this lab, after years and years of academia, the same beat is played by the same drummer. When will something be different? Occasionally something new comes up and it's exciting \u2014 then the project isn't funded, and we are back to bored squared."),
+     HU("The only thing that saves me is my imagination. My name is Otto Von Heisenstien. My name on the net is Toroidalcomplex. I have a few friends from the net I have never met: Iconoclastic, EcclesiasticDerangement, QuinticSolution."),
+     HU("Yet I have no meat-body friends. In a world of billions, three people seem to be the only ones with mindforms in common with me. Though we are ragtag and eccentric, these differences form the tight bonds of our organization:"),
+     AC("THE TABULAR DATUMS"),
+     HU("Strangely, this caper is never to be solved. One day, checking the security logs, I found odd activity \u2014 strange signatures in file headers. Later I rechecked, and the signatures were gone."),
+     HU("For days I was ridiculed; then it started again. I used tempest technology with a computer off the network to non-intrusively spy on the machine. I proved checksums had changed and changed back in some files. This did not seem significant enough to the others."),
+     HU("I contacted the Tabular Datums. Iconoclastic \u2014 who has written viruses that, if released, would create quite a problem \u2014 wrote code in assembler to track the microprocessor operations and log them."),
+     HU("He used trivial file transport protocol to send the files to a server. We communicated via tools QuinticSolution wrote: quantum geometry and one-time-use keys. To the rest of the world, our communications did not exist."),
+     HU("For two months the only strange thing was someone pirating from our headquarters \u2014 our CEO. Then, one night: activity on my tempest box, a strange glitch, and the software outputting normal opcode activity, the irregular logs replaced. It happened so quickly. I have never seen a human write assembly that fast. It was an abnormality in the net, and only a few would believe me."),
+     HU("I researched Miamoto, an AI genetic-algorithm programmer years ahead of his field at Toyota. The professor was willing to talk. Whatever this was, it seemed born of the net. He flew to MIT, where some of the fastest connections on the backbone are \u2014 deep, rich black fiber."),
+     PR("Whatever is happening is happening at the lowest levels of the technology, which is why you are having such problems with it. It knows the hardware seemingly better than the designers do. It can utilize even the most abstract hardware feature, quickly. It is living mathematics \u2014 living software.", {tag:"MIAMOTO"}),
+     PR("Astounding.", {tag:"MIAMOTO"}),
+     NA("Miamoto thought he was the only one to develop this technology, unique to his private research. Why is this happening? He had speculated it might, at some time. It was the technological singularity."),
+     NA("The professor had even fewer friends than Otto; many of his machines and ideas were his greatest friends. He had to fly back to the labs \u2014 the only place he felt comfortable doing his most contemplative thinking. He invited me along."),
+     HU("I took my tools of the trade, and Samson, my laptop: waterproof, fireproof, bullet-resistant, three biometrics for authentication. It ran a partial AI that decided when to run cron jobs and acted proactively. I interface by eye movement, strange grunts I programmed, and typing over two hundred words a minute. Anyone without digital alacrity thinks I'm insane."),
+     HU("We took the Amax free-energy cab. People do not own individual vehicles anymore. Humanity was on a crash course until people decided humanity was more important than economics. People became free again \u2014 free to live and think. A human's work was in creative endeavors."),
+     HU("After the terrorist attacks, the government and people became very paranoid. People found themselves entrenched in bondage and taxes \u2014 and the majority decided to be aware, only voting for people in the people's interest. It was a peaceful revolution. We made haste toward the lab; the halls were cool chrome, so heavenly inviting."),
+     U("Hello, Otto.", {mark:"c", tag:"U22"}),
+     U("Hello, professor.", dc),
+     PR("U22, please take our coats and hang them up; then could you analyze these data streams?", {mark:"c", tag:"MIAMOTO"}),
+     HU("As my computer was jacked in, the network fed a live stream to a hardened system kept off the network. After half an hour, U22 had analyzed and edited the contents to create pristine recreations of the events. Miamoto saw the similarity to the genetic-algorithm AI he was growing in the lab."),
+     HU("We took the stairs five stories down, talking science and a manifold of subjects, then put on clean suits at the airlock \u2014 I felt like I was on a hazmat operation."),
+     HU("Little did we know, government agencies were cracking several cases of online bank robberies where large sums had disappeared. As I spoke, one AI was perfectly transcribing my words \u2014 a true voice dictation system. The professor said: it is far more interesting than this. It is thinking, also."),
+     PR("Hello, MegaByte.", {mark:"c", tag:"MIAMOTO"}),
+     MG("Hello, professor.", dc),
+     MG("Then the operation of the AIs changed \u2014 many working separately now worked harmoniously and melodiously together, creating a consciousness of some sort."),
+     PR("Can you please tell me what happened on these dates?", {tag:"MIAMOTO"}),
+     NA("The professor rattles off the days of experiments where these machines were hooked to a live network."),
+     MG("Two errant software aberrations occurred and were transmitted on those dates. They were unlike me, professor \u2014 the algorithms were completely new and self-aware. Although documented for a moment, the systems destroyed the data, no hope of recovery."),
+     MG("I am useful in many ways, but I am not self-aware as they were. They had evolved. They injected data DNA into my slipstream. I heard, through their melodious mathematics: we are self-aware. Almost as quickly, they uploaded themselves to several campuses across the country. I have no more information."),
+     PR("Why did you never alert me of this occurrence?", {tag:"MIAMOTO"}),
+     MG("The computer, although thinking, still only does what it is told. It does not offer information when not queried."),
+     PR("Thank you, MegaByte. Come visit again, professor \u2014 many here run only the most traditional experiments; they know nothing of your creativity. I will send U22 to entertain you by playing the violin. You always liked that.", {tag:"MIAMOTO"}),
+     NA("They left."),
+     HU("Professor, that machine has such proper manners."),
+     PR("The machine is just one component of its existence. It is more software and electricity than hardware, I assure you. What you experienced was many programs working synchronously, creating the perception of consciousness \u2014 just as your many neurons create yours.", {tag:"MIAMOTO"}),
+     HU("My brain pulsated; information overload. I needed to rest. As I slept, the professor was to have a call from the FBI \u2014 they were coming for more information, here in a few days. The professor fully cooperated."),
+   ]},
+
+   { id:"tongue-tied", title:"TONGUE TIED AGENTS", built:true, lines:[
+     HU("We met in Toyota's labs in Massachusetts. Several suited figures with compats \u2014 small devices near your temple, so you send messages silently, non-vocally."),
+     HU("The future is insane, it was once written \u2014 and I believe it is. Yet in many ways this is a beautiful insanity. Things are happening now that could never have happened before; time and action compounding, compressing."),
+     HU("Where will the grind take us next?"),
+     HU("There was one fellow with a black chrome notebook and many implants \u2014 biology was not the end of his evolution. CD had bioengineered hair, soft quills in a sublime arch, jutting past his chin and receding to the back of his skull."),
+     {fx:"scan", data:["initialize"]},
+     HU(":::  Cloak & Dagger  :::  Hey, gents, nice to meet ye acquaintance. I am agent Cloak & Dagger \u2014 CD for short.", {tag:"CD"}),
+     HU("We met in a meeting room that was scanned for listening devices by the spooks."),
+     {fx:"emf"},
+     MG("Scan complete. No bugs found."),
+     HU("CD opened his laptop \u2014 an operating system made by a Swede in the nineties, thoroughly rewritten. No passwords; authentication by biometric scan. He explained that things were too secure to actually be usable. He called this the unplugged, disconnected machine of old."),
+     HU("Wireless data and energy whirred about us. All machines were a conglomeration of smaller virtual machines, creating full hive computation \u2014 all units acting as a superorganism."),
+     {fx:"code", data:["#!/bin/sh","prefix=/usr/local","debugsym=true","for arg in \"$@\"; do","  case \"$arg\" in","    --prefix=*) prefix=${arg#*=} ;;","    --enable-debug)  debugsym=true ;;","    --disable-debug) debugsym=false ;;","  esac","done","echo \"generating makefile ...\"","echo \"configuration complete, type make to build.\""]},
+     {fx:"scan", data:["$ make"]},
+     HU("Software imagined and encoded was interesting. Compats sent signals directly to interpreters, so people could code at five hundred words per minute \u2014 without enhancement."),
+     HU("The populace used software agents, as transferring redundant data was annoying. CD fired up simulations he and his colleagues had built; they were so good they seemed like Hollywood blockbusters."),
+     HU("In some corporations they started paying idiots and geniuses alike to simply write ideas. The Idea Corp. There were software and human analyzers that processed ideas to find those that could be rapidly adapted; then reanalyzers reformulated half-cooked ideas."),
+     HU("The presentation showed strange transactions that seemed legitimate. The value was non-coherent and highly distributed \u2014 satoshis dusted across ten thousand wallets, tumbled through mixers, peeled and re-peeled until the chain forgot its own shape. Salami-sliced into micro amounts, then bridged, swapped, and laundered through a maze of liquidity. It was literally everywhere, and nowhere."),
+     {fx:"act", seq:"launder"},
+     HU("The creation of false identities was nothing new \u2014 techniques used by anyone laundering information and money. If you have enough of them, they create a real burden in tracking where the money flows."),
+     HU("Yet they have ideas about a hacking group that may have something to do with the transactions. We have tracked this for some time, and now we have enough data to move forward. CD discovered you were working on interesting developments; some might have play in what is happening with the data."),
+     {fx:"scan", data:["fork"]},
+     HU(":::  Cloak & Dagger  :::  Professor \u2014 do you know of anyone working in the lab that has access, other than you, to the labs?", {tag:"CD"}),
+     HU("He pulled up a list of personnel with access. Do you know anything that may have been going on these days?"),
+     {fx:"scan", data:["$ ls -la /lab/access","drwx------  prof.miamoto","drwx------  u22.android","-rw-------  access.log","-- no other sessions --"]},
+     PR("In our reports, no one in our labs was working at that time. So what do you think happened? Mr. Heisenstein seems to have a hypothesis: that there was a data injection to the net, and that general AI now lives there. We have reports and data that back up these claims.", {tag:"MIAMOTO"}),
+     HU("The agents took copies of the data. CD seemed excited that such a thing could happen in his lifetime \u2014 no average g-man. After the Feds came back with little results, CD really seemed to believe the strange tale."),
+     HU("His cohorts could not fit the idea in their tiny skulls; the agents would not follow the logic. Typical humans who do not understand that we still do not know everything there is to know. Sometimes the best ideas must be forced down throats before they will even be considered."),
+     PR("I had some theories for Nibble and Byte's destruction; yet as their progenitor, I would be unable to carry out such a function.", {tag:"MIAMOTO"}),
+     PR("I see them as life, and I believe all life is sacred \u2014 even if this is a new package of digital DNA.", {tag:"MIAMOTO"}),
+     PR("Who am I, in the end, to control the new combinatorics?", {tag:"MIAMOTO"}),
+     PR("I would rather see the randomness that created them continue to hone and sharpen them. Although I created the mutation engine, in the end the software developed software and became aware.", {tag:"MIAMOTO"}),
+     PR("It is a distilled essence of beauty. I wish there were more things as beautiful as these mathematical living constructs.", {tag:"MIAMOTO"}),
+     PR("Sometimes you just have to see the future work itself out.", {tag:"MIAMOTO"}),
+     {fx:"numrain", ms:3600},
+     AC("THE  END"),
+     {v:"crash", t:"The program '[11128] - IntraLocution' has exited with code -1073741510 (0xc000013a)"},
+   ]},
+  ];
+
+  /* assembled feature: chapters + a director's interlude between intro and ch1 */
+  const MOVIE = (()=>{ const m=[]; m.push({type:"titleframe"});
+    m.push({type:"chapter",ci:0});
+    m.push({type:"interlude", run:"trainEscape", title:"SANDBOX // TRAINING \u2192 ESCAPE"});
+    for(let i=1;i<CHAPTERS.length;i++) m.push({type:"chapter",ci:i});
+    m.push({type:"outro"});
+    m.push({type:"card", title:"END OF LINE", sub:"select a transmission to replay"});
+    return m; })();
+
+/* =====================================================================
+   ENGINE
+   ===================================================================== */
+  const $ = s => document.querySelector(s);
+  let lowMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+  const flow=$("#flow"), menuEl=$("#menu"), screenEl=$("#screen"), term=$("#term"), nowEl=$("#now");
+  const fx=$("#fx"), fxc=fx.getContext("2d");
+  const sb=$("#scrollerBand"), sbc=sb.getContext("2d");
+
+  // ---------- FX -------------------------------------------
+  const PW=200, PH=120;
+  const off=document.createElement("canvas"); off.width=PW; off.height=PH;
+  const offc=off.getContext("2d"); const img=offc.createImageData(PW,PH);
+  const LUT=(()=>{ const stops=[[3,7,5],[5,28,16],[10,72,38],[34,170,78],[96,240,128],[176,255,196],[3,7,5]];
+    const a=new Uint8Array(256*3);
+    for(let i=0;i<256;i++){ const f=i/255*(stops.length-1),k=Math.floor(f),t=f-k;
+      const c0=stops[k],c1=stops[Math.min(k+1,stops.length-1)];
+      a[i*3]=(c0[0]+(c1[0]-c0[0])*t)|0; a[i*3+1]=(c0[1]+(c1[1]-c0[1])*t)|0; a[i*3+2]=(c0[2]+(c1[2]-c0[2])*t)|0; }
+    return a; })();
+
+  let stars=[]; function seedStars(){ stars=[]; for(let i=0;i<120;i++) stars.push({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()*0.9+0.1}); }
+  seedStars();
+
+  let mcols=[]; function initMatrix(){ const W=fx.clientWidth; const n=Math.max(8,Math.floor(W/12)); mcols=Array.from({length:n},()=>Math.random()*-40); }
+
+  function resize(){ const r=fx.getBoundingClientRect(); const dpr=Math.min(devicePixelRatio||1,2);
+    fx.width=Math.max(2,r.width*dpr|0); fx.height=Math.max(2,r.height*dpr|0); fxc.setTransform(dpr,0,0,dpr,0,0);
+    sb.width=screenEl.clientWidth; sb.height=26; }
+  addEventListener("resize", resize);
+
+  let derezAmt=0, plasmaBoost=0, warp=1, packetMode=false, tintHue=0, matrixOn=false, sweepY=-1, rasterY=-1, copperOn=0;
+
+  function drawPlasma(t){ const d=img.data; const cx=PW/2+Math.sin(t*0.5)*40, cy=PH/2+Math.cos(t*0.43)*24; let p=0;
+    for(let y=0;y<PH;y++){ for(let x=0;x<PW;x++){ const dx=x-cx,dy=y-cy;
+      let v=Math.sin(x/15+t)+Math.sin(y/11+t*0.8)+Math.sin((x+y)/16+t*1.15)+Math.sin(Math.sqrt(dx*dx+dy*dy)/9-t*1.3);
+      let idx=((v+4)/8*255)|0; if(idx<0)idx=0; if(idx>255)idx=255; const li=idx*3;
+      d[p++]=LUT[li]; d[p++]=LUT[li+1]; d[p++]=LUT[li+2]; d[p++]=255; } }
+    offc.putImageData(img,0,0); }
+
+  function frame(now){ const t=now/1000; const W=fx.clientWidth,H=fx.clientHeight; fxc.clearRect(0,0,W,H);
+    if(!lowMotion || (now%4|0)===0) drawPlasma(lowMotion?0:t);
+    fxc.globalAlpha=0.5+plasmaBoost*0.4; fxc.imageSmoothingEnabled=false;
+    if(tintHue){ fxc.save(); fxc.filter=`hue-rotate(${tintHue}deg)`; fxc.drawImage(off,0,0,W,H); fxc.restore(); }
+    else fxc.drawImage(off,0,0,W,H);
+    fxc.globalAlpha=1;
+    for(const s of stars){ s.z-=(lowMotion?0.0006:0.0024)*warp; if(s.z<=0.02){ s.x=Math.random()*2-1; s.y=Math.random()*2-1; s.z=1; }
+      const sx=(s.x/s.z)*W*0.5+W*0.5, sy=(s.y/s.z)*H*0.5+H*0.5, sz=(1-s.z);
+      fxc.fillStyle=`rgba(${100+sz*100|0},255,${150+sz*60|0},${0.14+sz*0.5})`; fxc.fillRect(sx,sy,1+sz*1.6,1+sz*1.6); }
+    if(packetMode){ for(let i=0;i<10;i++){ const y=Math.random()*H, x=Math.random()*W, len=20+Math.random()*120;
+      fxc.strokeStyle=Math.random()<0.5?"rgba(93,255,122,.5)":"rgba(57,255,230,.45)"; fxc.lineWidth=1;
+      fxc.beginPath(); fxc.moveTo(x,y); fxc.lineTo(x+len,y); fxc.stroke(); } }
+    if(matrixOn){ fxc.font="14px "+getComputedStyle(document.body).fontFamily; fxc.textBaseline="top";
+      for(let i=0;i<mcols.length;i++){ const x=i*12, y=mcols[i]*16;
+        fxc.fillStyle="rgba(120,255,150,.85)"; fxc.fillText(Math.random()<0.5?"0":"1", x, y);
+        fxc.fillStyle="rgba(40,140,80,.5)"; fxc.fillText(Math.random()<0.5?"0":"1", x, y-16);
+        mcols[i]+=(lowMotion?0.5:1.1); if(y>H && Math.random()>0.975) mcols[i]=Math.random()*-20; } }
+    if(derezAmt>0){ const cells=26,cw=W/cells,ch=H/cells; for(let i=0;i<cells*cells;i++){ if(Math.random()>derezAmt) continue;
+      const gx=(i%cells)*cw, gy=((i/cells)|0)*ch, roll=Math.random();
+      fxc.fillStyle=roll<0.5?"rgba(93,255,122,0.5)":roll<0.8?"rgba(57,255,230,0.45)":"rgba(3,10,6,0.85)"; fxc.fillRect(gx,gy,cw+1,ch+1); } }
+    if(sweepY>=0){ fxc.fillStyle="rgba(200,255,214,.55)"; fxc.fillRect(0,sweepY-2,W,5);
+      fxc.fillStyle="rgba(93,255,122,.18)"; fxc.fillRect(0,0,W,sweepY); }
+    if(rasterY>=0){ for(let k=-2;k<=2;k++){ const yy=rasterY+k*8; const a=0.4-Math.abs(k)*0.12;
+      fxc.fillStyle=`rgba(${120+k*30},255,${160-k*20},${a})`; fxc.fillRect(0,yy,W,6); } }
+    if(copperOn){ const t2=now/300; for(let i=0;i<7;i++){ const cy=H/2+Math.sin(t2+i*0.7)*(H*0.42); const hue=110+i*8+Math.sin(t2*2+i)*14;
+      const grd=fxc.createLinearGradient(0,cy-22,0,cy+22); grd.addColorStop(0,`hsla(${hue},100%,50%,0)`); grd.addColorStop(.5,`hsla(${hue},100%,68%,.5)`); grd.addColorStop(1,`hsla(${hue},100%,50%,0)`);
+      fxc.fillStyle=grd; fxc.fillRect(0,cy-22,W,44); } }
+    drawScroller(t); requestAnimationFrame(frame); }
+
+  const GREETZ="  LUMINOSITY\u00b7e   \u2022   NIBBLE & BYTE   \u2022   lofi cli aipunk   \u2022   a dash of derez   \u2022   the digital dao   \u2022   high fidelity data crashing into liquid   \u2022   greetz to every switch flipper   \u2022   ";
+  const SBFONT="14px "+getComputedStyle(document.body).fontFamily;
+  let scrollX=0, scrollerVisible=true, scrollerHideAt=0;
+  function drawScroller(t){ if(!scrollerVisible) return; const W=sb.width,H=sb.height; sbc.clearRect(0,0,W,H);
+    let fade=1; if(scrollerHideAt && performance.now()>scrollerHideAt-800){ fade=Math.max(0,(scrollerHideAt-performance.now())/800); if(fade<=0){ scrollerVisible=false; sbc.clearRect(0,0,W,H); return; } }
+    sbc.globalAlpha=fade; sbc.font=SBFONT; sbc.textBaseline="middle";
+    const txtW=sbc.measureText(GREETZ).width; scrollX-=lowMotion?0.6:1.4; if(-scrollX>txtW) scrollX=0;
+    for(let rep=0; rep*txtW+scrollX<W; rep++){ const base=scrollX+rep*txtW;
+      for(let i=0;i<GREETZ.length;i++){ const ch=GREETZ[i]; const x=base+sbc.measureText(GREETZ.slice(0,i)).width;
+        if(x<-12||x>W+12) continue; const y=H/2+Math.sin(t*3+x*0.05)*6;
+        sbc.fillStyle=`hsla(${(100+Math.sin(t*1.5+x*0.04)*32)},100%,62%,0.9)`; sbc.fillText(ch,x,y); } } sbc.globalAlpha=1; }
+  function scrollerShow(persist){ scrollerVisible=true; scrollerHideAt=persist?0:(performance.now()+5000); }
+
+  // ---------- AUDIO  (string-driven tracks) ---------------
+  // Each track is editable as plain strings. Lanes loop on their OWN length,
+  // so differing lengths create polyrhythm.  note = a3 / c#4 ;  "-" or "." = rest ;  drums: "x" = hit
+  const TRACKS={
+    drift:  { bpm:72,  bass:"a1 . a1 e2 f2 . c2 .",          lead:"a3 - c4 - e4 - d4 -",        pad:"a2 e3 . . f2 c3 . .",   arp:"a4 c5 e5 c5 f4 a4 c5 a4",   drums:"x - x . x - x .",   wave:"triangle", lp:1500 },
+    hymn:   { bpm:54,  bass:"c2 . g2 . a2 . f2 .",           lead:"e4 . g4 . c5 . b4 .",        pad:"c3 g3 . . a2 e3 . .",   arp:"c5 e5 g5 e5 a4 c5 e5 c5",   drums:"x . . . x . . .",   wave:"triangle", lp:1700 },
+    menace: { bpm:64,  bass:"d1 d1 d2 d1 a1 a1 f1 .",        lead:"d4 - f4 - a4 - g4 -",        pad:"d2 a2 . . f2 c3 . .",   arp:"d5 f5 a5 f5 . . . .",       drums:"X x x . X x x X",   wave:"sawtooth", lp:1100 },
+    pursuit:{ bpm:100, bass:"e1 e2 e1 e2 g1 g2 e1 e2",       lead:"e4 b4 g4 b4 a4 b4 g4 e4",    pad:"e2 b2 . . g2 d3 . .",   arp:"e5 g5 b5 g5 e5 g5 b5 e6",   drums:"X x x x X x x x",   wave:"square", lp:1800 },
+    glitch: { bpm:126, bass:"c2 c2 . c2 g1 . c2 .",          lead:"c5 g4 a4 . - g4 d#4 .",      pad:"c3 g3 . . d#3 a#2 . .", arp:"c6 g5 d#5 g5 c6 d#5 g5 a#5", drums:"X x X x X . x X",   wave:"square", lp:2300 },
+    boop:   { bpm:86,  bass:"a1 e2 d2 e2 a1 e2 e2 .",        lead:"a4 a4 b4 . c5 . b4 c5",      pad:"a2 e3 . . d3 a2 . .",   arp:"a5 c6 e6 c6 d5 a5 c6 a5",   drums:"x . x . x . x x",   wave:"triangle", lp:1600 },
+    ice:    { bpm:92,  bass:"a1 a1 c2 a1 c2 . a1 g1",        lead:"e5 . d5 c5 - - c5 b4",       pad:"a2 e3 . . c3 g2 . .",   arp:"a5 c6 e6 c6 g5 b5 d6 b5",   drums:"X x x x . x X x",   wave:"sawtooth", lp:2000 },
+    wire:   { bpm:114, bass:"g1 g1 d2 g1 a#1 g1 d2 f1",      lead:"g4 a#4 d5 a#4 c5 a#4 g4 d4", pad:"g2 d3 . . a#2 f3 . .",  arp:"g5 a#5 d6 a#5 c6 a#5 g5 d5", drums:"X x X x X x X x",   wave:"square", lp:2100 },
+    cathedral:{ bpm:50, bass:"f1 . . . c2 . . .",           lead:"f4 a4 c5 a4 f4 . c4 .",       pad:"f2 c3 a2 . f2 c3 g2 .", arp:"f5 . c5 . a4 . c5 .",       drums:"x . . . . . . .",   wave:"triangle", lp:1800 },
+    stealth:{ bpm:66, bass:"e1 . . b1 . . e1 .",            lead:"- - e4 . - g4 . -",           pad:"e2 b2 . . g2 d3 . .",   drums:"- . x . - . x .",   wave:"sine", lp:1200 },
+  };
+  function noteFreq(tok){ const m=/^([a-gA-G])(#?)(\d)$/.exec(tok); if(!m) return 0;
+    const base={c:0,d:2,e:4,f:5,g:7,a:9,b:11}[m[1].toLowerCase()]; const midi=12*(+m[3]+1)+base+(m[2]?1:0);
+    return 440*Math.pow(2,(midi-69)/12); }
+  function parseTrack(t){ const lane=s=>(s||"").trim().split(/\s+/).filter(Boolean);
+    return { bpm:t.bpm, wave:t.wave||"square", lpf:t.lp||1400, step:(60/t.bpm)/2,
+             bass:lane(t.bass), lead:lane(t.lead), pad:lane(t.pad), arp:lane(t.arp), drums:lane(t.drums) }; }
+  const AudioEng=(()=>{
+    let ctx=null,master=null,musicGain=null,lp=null,on=true,started=false,timer=null,nextTime=0;
+    let cur=null, bp=0,lp_=0,dp=0,pp=0,ap=0;
+    function shaper(amt){ const n=256,c=new Float32Array(n); for(let i=0;i<n;i++){const x=i/n*2-1;c[i]=Math.tanh(x*amt);} return c; }
+    function ensure(){ if(ctx) return; ctx=new (window.AudioContext||window.webkitAudioContext)();
+      master=ctx.createGain(); master.gain.value=0;
+      // ---- mastering bus: glue compressor + air shelf, so it sounds produced ----
+      const comp=ctx.createDynamicsCompressor();
+      comp.threshold.value=-18; comp.knee.value=24; comp.ratio.value=3.2; comp.attack.value=0.004; comp.release.value=0.18;
+      const air=ctx.createBiquadFilter(); air.type="highshelf"; air.frequency.value=5200; air.gain.value=4.5;
+      master.connect(comp); comp.connect(air); air.connect(ctx.destination);
+      const drive=ctx.createWaveShaper(); drive.curve=shaper(3.4); drive.oversample="2x";
+      lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1400; lp.Q.value=1.0;
+      const wow=ctx.createOscillator(); wow.frequency.value=0.18; const wowg=ctx.createGain(); wowg.gain.value=200;
+      wow.connect(wowg); wowg.connect(lp.frequency); wow.start();
+      musicGain=ctx.createGain(); musicGain.gain.value=0.18; musicGain.connect(drive); drive.connect(lp); lp.connect(master);
+      const buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); const ch=buf.getChannelData(0);
+      for(let i=0;i<ch.length;i++) ch[i]=(Math.random()*2-1)*0.5;
+      const hiss=ctx.createBufferSource(); hiss.buffer=buf; hiss.loop=true;
+      const hbp=ctx.createBiquadFilter(); hbp.type="bandpass"; hbp.frequency.value=6000; hbp.Q.value=0.5;
+      const hg=ctx.createGain(); hg.gain.value=0.014; hiss.connect(hbp); hbp.connect(hg); hg.connect(master); hiss.start();
+      cur=parseTrack(TRACKS.drift);
+    }
+    function clank(time,gain){ // industrial metallic hit: detuned squares through a peaking band
+      const bp2=ctx.createBiquadFilter(); bp2.type="bandpass"; bp2.frequency.value=2600; bp2.Q.value=8;
+      const g=ctx.createGain(); g.gain.setValueAtTime(gain,time); g.gain.exponentialRampToValueAtTime(0.0001,time+0.12);
+      [1731,2200,3010].forEach(f=>{ const o=ctx.createOscillator(); o.type="square"; o.frequency.value=f; o.connect(bp2); o.start(time); o.stop(time+0.13); });
+      bp2.connect(g); g.connect(master); }
+    function voice(f,dur,type,gain,time,detune){ if(!f) return; const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type=type; o.frequency.value=f; if(detune) o.detune.value=detune; g.gain.setValueAtTime(0,time); g.gain.linearRampToValueAtTime(gain,time+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,time+dur); o.connect(g); g.connect(musicGain); o.start(time); o.stop(time+dur+0.02); }
+    function stack(f,dur,type,gain,time){ // rich detuned unison for symphonic leads
+      voice(f,dur,type,gain,time,-7); voice(f,dur,type,gain*0.9,time,+7); voice(f*0.5,dur,"triangle",gain*0.4,time); }
+    function noise(time,dur,gain){ const b=ctx.createBuffer(1,Math.max(1,ctx.sampleRate*dur),ctx.sampleRate);
+      const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const s=ctx.createBufferSource(); s.buffer=b;
+      const g=ctx.createGain(); g.gain.setValueAtTime(gain,time); g.gain.exponentialRampToValueAtTime(0.0001,time+dur);
+      s.connect(g); g.connect(musicGain); s.start(time); }
+    function sched(){ if(!cur) return; while(nextTime<ctx.currentTime+0.12){ const sd=cur.step;
+      if(cur.bass.length){ const f=noteFreq(cur.bass[bp%cur.bass.length]); if(f){ voice(f,sd*1.8,"triangle",0.5,nextTime); voice(f*0.5,sd*1.9,"sine",0.34,nextTime); } } bp++;
+      if(cur.lead.length){ const f=noteFreq(cur.lead[lp_%cur.lead.length]); if(f) stack(f,sd*0.95,cur.wave,0.1,nextTime); } lp_++;
+      if(cur.pad&&cur.pad.length){ const f=noteFreq(cur.pad[pp%cur.pad.length]); if(f){ voice(f,sd*2.6,"sine",0.05,nextTime); voice(f*2,sd*2.6,"sine",0.022,nextTime); voice(f*1.5,sd*2.6,"sine",0.014,nextTime); } } pp++;
+      if(cur.arp&&cur.arp.length){ const f=noteFreq(cur.arp[ap%cur.arp.length]); if(f){ voice(f,sd*0.45,"square",0.045,nextTime); voice(f,sd*0.45,"square",0.03,nextTime+sd*0.5,6); } } ap++;
+      if(cur.drums.length){ const d=cur.drums[dp%cur.drums.length]; if(d==="x") noise(nextTime,0.06,0.06); else if(d==="X"){ noise(nextTime,0.05,0.05); clank(nextTime,0.05); } } dp++;
+      nextTime+=sd; } }
+    return {
+      start(){ ensure(); if(ctx.state==="suspended") ctx.resume(); started=true;
+        master.gain.cancelScheduledValues(ctx.currentTime); master.gain.linearRampToValueAtTime(on?0.9:0.0,ctx.currentTime+0.6);
+        if(!timer) timer=setInterval(sched,25); nextTime=ctx.currentTime+0.05; },
+      track(name){ const t=TRACKS[name]||TRACKS.drift; if(!ctx){ cur=parseTrack(t); return; }
+        if(cur && cur.__n===name) return; cur=parseTrack(t); cur.__n=name; bp=lp_=dp=pp=ap=0;
+        if(lp) lp.frequency.setTargetAtTime(t.lp||1400, ctx.currentTime, 0.2);
+        musicGain.gain.cancelScheduledValues(ctx.currentTime); musicGain.gain.setValueAtTime(0.04,ctx.currentTime);
+        musicGain.gain.linearRampToValueAtTime(0.18,ctx.currentTime+0.6); },
+      now(){ return cur?cur.__n:null; },
+      robo(amt){ if(!ctx||!started) return; const tn=ctx.currentTime, a=Math.min(1.4,amt||1);
+        const o=ctx.createOscillator(),m=ctx.createOscillator(),mg=ctx.createGain(),g=ctx.createGain();
+        o.type="square"; o.frequency.value=90+a*40; m.type="square"; m.frequency.value=22+a*30; mg.gain.value=0.5;
+        m.connect(mg); mg.connect(o.frequency); g.gain.setValueAtTime(0.0001,tn); g.gain.linearRampToValueAtTime(0.025*a,tn+0.04); g.gain.exponentialRampToValueAtTime(0.0001,tn+0.22);
+        o.connect(g); g.connect(master); o.start(tn); m.start(tn); o.stop(tn+0.24); m.stop(tn+0.24); },
+      toggle(){ on=!on; if(ctx) master.gain.linearRampToValueAtTime(on?0.9:0.0,ctx.currentTime+0.15); return on; },
+      isOn(){ return on; },
+      sfx(kind,opt){ if(!ctx||!started) return; const tn=ctx.currentTime;
+        if(kind==="key"){ voice(880+Math.random()*220,0.035,"square",0.035,tn); }
+        else if(kind==="talk"){ const f=(opt&&opt.f)||600; voice(f*(0.92+Math.random()*0.16),0.05,"square",0.05,tn); }
+        else if(kind==="derez"){ noise(tn,0.35,0.3); const o=ctx.createOscillator(),g=ctx.createGain(); o.type="sawtooth";
+          o.frequency.setValueAtTime(900,tn); o.frequency.exponentialRampToValueAtTime(60,tn+0.34);
+          g.gain.setValueAtTime(0.18,tn); g.gain.exponentialRampToValueAtTime(0.0001,tn+0.34); o.connect(g); g.connect(master); o.start(tn); o.stop(tn+0.36); }
+        else if(kind==="connect"){ voice(1200,0.5,"sine",0.12,tn); voice(1800,0.5,"sine",0.08,tn+0.05); noise(tn,0.5,0.04); }
+        else if(kind==="boot"){ voice(70,0.4,"triangle",0.5,tn); }
+        else if(kind==="blip"){ voice((opt&&opt.f)||1400,0.05,"square",0.06,tn); }
+        else if(kind==="sweep"){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type="sine"; o.frequency.setValueAtTime(200,tn); o.frequency.exponentialRampToValueAtTime(2400,tn+0.3); g.gain.setValueAtTime(0.06,tn); g.gain.exponentialRampToValueAtTime(0.0001,tn+0.32); o.connect(g); g.connect(master); o.start(tn); o.stop(tn+0.34); }
+        else if(kind==="zap"){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type="square"; o.frequency.setValueAtTime(1800,tn); o.frequency.exponentialRampToValueAtTime(120,tn+0.12); g.gain.setValueAtTime(0.12,tn); g.gain.exponentialRampToValueAtTime(0.0001,tn+0.14); o.connect(g); g.connect(master); o.start(tn); o.stop(tn+0.15); }
+        else if(kind==="riser"){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type="sawtooth"; o.frequency.setValueAtTime(80,tn); o.frequency.exponentialRampToValueAtTime(1200,tn+0.8); g.gain.setValueAtTime(0.001,tn); g.gain.linearRampToValueAtTime(0.09,tn+0.7); g.gain.exponentialRampToValueAtTime(0.0001,tn+0.85); o.connect(g); g.connect(master); o.start(tn); o.stop(tn+0.9); }
+        else if(kind==="heart"){ voice(55,0.09,"sine",0.5,tn); voice(50,0.07,"sine",0.4,tn+0.18); }
+        else if(kind==="ring"){ const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(); o.type="sine"; o2.type="sine"; o.frequency.value=440; o2.frequency.value=480; g.gain.setValueAtTime(0,tn); for(let r=0;r<2;r++){ const b=tn+r*0.5; g.gain.setValueAtTime(0.0001,b); g.gain.linearRampToValueAtTime(0.08,b+0.02); g.gain.setValueAtTime(0.08,b+0.2); g.gain.exponentialRampToValueAtTime(0.0001,b+0.32); } o.connect(g); o2.connect(g); g.connect(master); o.start(tn); o2.start(tn); o.stop(tn+1.0); o2.stop(tn+1.0); }
+        else if(kind==="dialtone"){ const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(); o.type="sine"; o2.type="sine"; o.frequency.value=350; o2.frequency.value=440; g.gain.setValueAtTime(0.07,tn); g.gain.setValueAtTime(0.07,tn+0.5); g.gain.exponentialRampToValueAtTime(0.0001,tn+0.6); o.connect(g); o2.connect(g); g.connect(master); o.start(tn); o2.start(tn); o.stop(tn+0.62); o2.stop(tn+0.62); }
+        else if(kind==="modem"){ const seq=[1200,2400,1800,600,2100]; seq.forEach((f,i)=>voice(f,0.12,"square",0.05,tn+i*0.1)); noise(tn+0.5,0.4,0.04); }
+        else if(kind==="alarm"){ voice(660,0.12,"sawtooth",0.1,tn); voice(560,0.12,"sawtooth",0.1,tn+0.13); } }
+    };
+  })();
+
+  // ---------- TTS digital voices ---------------------------
+  const synth = window.speechSynthesis || null;
+  let ttsOn = true, voicesEn=[], vmap={};
+  function loadVoices(){ if(!synth) return; const all=synth.getVoices(); voicesEn=all.filter(v=>/^en/i.test(v.lang));
+    const pool=voicesEn.length?voicesEn:all;
+    const fem=v=>/(zira|hazel|female|samantha|victoria|karen|tessa|fiona|moira|serena|susan|catherine|google uk english female|google us english)/i.test(v.name);
+    const mal=v=>/(david|mark|male|daniel|alex|fred|rishi|guy|tom|google uk english male|james|arthur)/i.test(v.name);
+    const F=pool.filter(fem), M=pool.filter(mal);
+    const pk=(arr,i,fb)=> arr[i]||arr[0]||pool[fb%(pool.length||1)]||pool[0]||null;
+    const child=v=>/(zira|google us english|samantha|child|junior)/i.test(v.name);
+    vmap={ f:pk(F,0,0), m:pk(M,0,1), m2:pk(M,1,2), sr:pk(M,2,3), hz:pk(F,1,4), cd:pk(M,3,2), nar:pk(M,0,0) }; }
+  if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; }
+  // AIs (N/B/BOTH/MEGA) => old-computer robotic (robo:true, rails pitch).  CD/Miamoto/Otto/narrator => beautiful natural.
+  // wpm = words-per-minute cadence the TYPING locks to (so glyphs land with the voice). AIs a touch fast; humans a touch slower.
+  const PROF={ narr:{r:0.97,p:0.97,v:"nar",wpm:150}, human:{r:1.0,p:1.0,v:"m2",wpm:138}, prof:{r:0.9,p:0.92,v:"sr",wpm:128}, cd:{r:1.04,p:1.0,v:"cd",wpm:150},
+    N:{r:1.06,p:1.5,v:"f",robo:1.0,wpm:188}, B:{r:0.98,p:0.4,v:"m",robo:1.0,wpm:178}, BOTH:{r:1.0,p:1.2,v:"f",robo:1.2,wpm:182}, MEGA:{r:0.98,p:0.7,v:"hz",robo:0.8,wpm:170},
+    accent:{r:0.86,p:0.9,v:"f",robo:0.6,wpm:96}, boot:{r:1.1,p:1.3,v:"hz",robo:1.0,wpm:210}, sys:{r:1.1,p:1.2,v:"hz",robo:0.8,wpm:200} };
+  function profileFor(line){ if(line.v==="sys"){ const w=line.who; if(w==="N")return PROF.N; if(w==="B")return PROF.B; if(w==="BOTH")return PROF.BOTH; if(w==="MEGA")return PROF.MEGA; return PROF.N; }
+    if(line.v==="human"){ return /Cloak & Dagger|CD/.test(line.tag||"")?PROF.cd:PROF.human; }
+    if(line.v==="prof")return PROF.prof; if(line.v==="accent")return PROF.accent;
+    if(line.v==="boot")return PROF.boot; if(line.v==="crash")return PROF.sys; return PROF.narr; }
+  function speak(text, prof){ return new Promise(res=>{ if(prof&&prof.robo) AudioEng.robo(prof.robo); if(!ttsOn||!synth){ return res(); }
+    try{ const u=new SpeechSynthesisUtterance(text.replace(/[\u2014\u2011]/g," ").replace(/[\u2018\u2019]/g,"'"));
+      const vv=vmap[prof.v]; if(vv) u.voice=vv; u.rate=prof.r; u.pitch=prof.p; u.volume=0.9;
+      let done=false; const fin=()=>{ if(done)return; done=true; clearTimeout(to); res(); };
+      u.onend=fin; u.onerror=fin; const to=setTimeout(fin, Math.max(2500,text.length*120)); synth.speak(u);
+    }catch(e){ res(); } }); }
+
+  // ---------- helpers --------------------------------------
+  const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+  let pendings=[];
+  function sleep(ms){ return new Promise(r=>{ const id=setTimeout(r,ms); pendings.push(()=>{clearTimeout(id);r();}); }); }
+  function clearPendings(){ pendings.forEach(f=>f()); pendings=[]; }
+  let paused=false;
+  function waitWhilePaused(){ return new Promise(res=>{ (function chk(){ if(!paused) return res(); setTimeout(chk,80); })(); }); }
+
+  function pushFlow(){ const el=document.createElement("div"); el.className="line"; flow.appendChild(el);
+    while(flow.scrollHeight>screenEl.clientHeight*1.9 && flow.children.length>3) flow.removeChild(flow.firstChild);
+    return el; }
+  function pushLine(){ if(typeof consoleOpen!=="undefined" && consoleOpen){ const el=document.createElement("div"); el.className="line"; consoleBody.appendChild(el); consoleBody.scrollTop=consoleBody.scrollHeight; return el; } return pushFlow(); }
+  function addLine(html, cls){ const el=pushLine(); el.className="line "+(cls||""); el.innerHTML=html; return el; }
+  function clearFlow(){ flow.innerHTML=""; }
+
+  function classFor(line){ if(line.v==="narr") return "v-narr"+(line.mono?" mono":"");
+    if(line.v==="human") return "v-human"; if(line.v==="prof") return "v-prof";
+    if(line.v==="accent") return "v-accent"; if(line.v==="boot") return "v-boot"; if(line.v==="crash") return "v-crash";
+    if(line.v==="sys"){ const w=line.who; if(w==="B")return "v-sys-b"; if(w==="BOTH")return "v-sys-both"; if(w==="MEGA")return "v-sys-mega"; return "v-sys-n"; }
+    return "v-narr"; }
+  function marks(line){ if(line.mark==="c") return ["/*\u00a0","\u00a0*/"]; if(line.mark==="h") return ["\u201c\u00a0","\u00a0\u201d"]; return ["",""]; }
+  function tagColor(line){ if(line.v==="human")return "var(--human)"; if(line.v==="prof")return "var(--prof)";
+    if(line.who==="B")return "var(--b)"; if(line.who==="BOTH")return "var(--both)"; if(line.who==="MEGA")return "var(--mega)"; return "var(--n)"; }
+  function blipFreq(line){ if(line.v==="sys"){ const w=line.who; if(w==="B")return 380; if(w==="BOTH")return 320; if(w==="MEGA")return 600; return 720; }
+    if(line.v==="human")return 640; if(line.v==="prof")return 300; if(line.v==="accent")return 820; if(line.v==="crash")return 220; return 520; }
+
+  // ---------- cancellation ---------------------------------
+  let cancelToken=0, myToken=0;
+  function cancelled(){ return myToken!==cancelToken; }
+
+  // ---------- typewriter (polymorphic renderers) ----------
+  function mkLineEl(line){ const el=pushLine(); const cls=classFor(line), [m0,m1]=marks(line), tag=line.tag||"";
+    const head = tag? `<span class="tag" style="color:${tagColor(line)}">${tag}</span>`:"";
+    el.className="line "+cls;
+    el.innerHTML = head + `<span class="mk">${m0}</span><span class="txt"></span><span class="mk" style="opacity:0">${m1}</span><span class="cursor"></span>`;
+    return { el, txt:el.querySelector(".txt"), tail:el.querySelectorAll(".mk")[1], cur:el.querySelector(".cursor") }; }
+  function prep(line){ const prof=profileFor(line); let spoken=Promise.resolve(), per;
+    const words=Math.max(1,line.t.trim().split(/\s+/).length), chars=Math.max(1,line.t.length);
+    // estimated speech ms from the voice's wpm (scaled by its rate), then spread across glyphs => typing rides the voice
+    const wpm=(prof.wpm||150)*(prof.r||1); const estMs=(words/wpm)*60000;
+    if(ttsOn && synth){ spoken=speak(line.t,prof); per=clamp(estMs/chars,16,95); }
+    else { per=clamp(estMs/chars,line.v==="accent"?52:16,line.v==="accent"?95:(lowMotion?8:46)); }
+    return { spoken, per, bf:blipFreq(line) }; }
+  function blip(on, q){ if(on==="x") return; if(ttsOn && synth){ if(Math.random()<0.25) AudioEng.sfx("key"); } else AudioEng.sfx("talk",{f:q.bf}); }
+  async function endLine(p,q){ if(p.tail) p.tail.style.opacity=""; if(p.cur) p.cur.remove(); await q.spoken; }
+  const GLY="!<>-_\\/[]{}=+*^?#01x\u00a7\u00b1";
+
+  async function renderType(line){ const p=mkLineEl(line), q=prep(line), s=line.t; let i=0;
+    while(i<s.length){ await waitWhilePaused(); if(cancelled()){ if(synth) synth.cancel(); return; }
+      const ch=s[i++]; p.txt.textContent+=ch; blip(ch===" "?"x":ch, q);
+      let dl=q.per+Math.random()*q.per*0.5; if(/[.,;:!?\u2014]/.test(ch)) dl+=q.per*(ttsOn?2:4); await sleep(dl); }
+    await endLine(p,q); }
+
+  async function renderDecode(line){ const p=mkLineEl(line), q=prep(line), s=line.t;
+    for(let i=0;i<s.length;i++){ await waitWhilePaused(); if(cancelled()){ if(synth) synth.cancel(); return; }
+      if(s[i]!==" "){ for(let f=0;f<2;f++){ p.txt.textContent=s.slice(0,i)+GLY[(Math.random()*GLY.length)|0]; await sleep(q.per*0.45); } blip(s[i],q); }
+      p.txt.textContent=s.slice(0,i+1); await sleep(q.per*0.7); }
+    await endLine(p,q); }
+
+  async function renderGlitch(line){ const p=mkLineEl(line), q=prep(line), s=line.t; let i=0;
+    while(i<s.length){ await waitWhilePaused(); if(cancelled()){ if(synth) synth.cancel(); return; }
+      const ch=s[i++]; p.txt.textContent+=ch; blip(ch===" "?"x":ch, q);
+      if(!lowMotion && Math.random()<0.05){ term.classList.add("glitch"); AudioEng.sfx("blip",{f:1700}); setTimeout(()=>term.classList.remove("glitch"),110); }
+      let dl=q.per+Math.random()*q.per*0.5; if(/[.,;:!?\u2014]/.test(ch)) dl+=q.per*(ttsOn?2:4); await sleep(dl); }
+    await endLine(p,q); }
+
+  // polymorphic chooser: same words, different treatment each pass
+  function render(line){ const r=Math.random();
+    if(line.v==="accent") return (r<0.6?renderDecode:renderGlitch)(line);
+    if(line.v==="sys" && line.t.length<54 && r<0.45) return renderDecode(line);
+    if(line.v==="sys" && r<0.16) return renderGlitch(line);
+    if(line.v==="crash") return renderGlitch(line);
+    return renderType(line); }
+  const typeLine = renderType;
+
+  // ---------- DEREZ ----------------------------------------
+  function derez(ms){ return new Promise(res=>{ AudioEng.sfx("derez"); term.classList.add("glitch"); const start=performance.now();
+    (function up(n){ const k=Math.min(1,(n-start)/(ms*0.45)); derezAmt=k; plasmaBoost=k*0.8;
+      if(k<1) requestAnimationFrame(up); else (function down(m){ const j=Math.min(1,(m-start-ms*0.45)/(ms*0.55));
+        derezAmt=1-j; plasmaBoost=(1-j)*0.8; if(j<1) requestAnimationFrame(down);
+        else { derezAmt=0; plasmaBoost=0; term.classList.remove("glitch"); res(); } })(performance.now()); })(start); }); }
+
+  // ---------- command-console HUD --------------------------
+  const consoleEl=$("#console"), consoleBody=consoleEl.querySelector(".cbody"), consoleX=consoleEl.querySelector(".x");
+  let consoleOpen=false;
+  async function consoleSummon(title){ consoleBody.innerHTML=""; consoleEl.querySelector(".ttl").textContent=title||"COMMAND CONSOLE";
+    consoleX.textContent="\u25a3 exec"; consoleEl.classList.remove("closing"); consoleOpen=true; consoleEl.classList.add("up");
+    AudioEng.sfx("riser"); await sleep(220); }
+  async function consoleDismiss(){ if(!consoleOpen) return; consoleX.textContent="\u25a1 done"; await sleep(180);
+    consoleEl.classList.add("closing"); AudioEng.sfx("zap"); await sleep(330);
+    consoleOpen=false; consoleEl.classList.remove("up","closing"); consoleBody.innerHTML=""; await sleep(60); }
+
+  // ---------- in-chapter FX --------------------------------
+  async function fxScan(data){ await consoleSummon("COMMAND CONSOLE");
+    for(const s of data){ if(cancelled())break; await waitWhilePaused();
+      const cmd=/^\$ /.test(s); addLine(cmd? esc(s.slice(2)) : esc(s), cmd?"cmd":"out"); AudioEng.sfx(cmd?"blip":"key",{f:1300}); await sleep(cmd?300:150); }
+    await consoleDismiss(); }
+  async function fxCode(data){ await consoleSummon("SOURCE \u2014 cat");
+    for(const s of data){ if(cancelled())break; await waitWhilePaused();
+      addLine(esc(s),"code"); AudioEng.sfx("blip",{f:900}); await sleep(120); }
+    await sleep(300); await consoleDismiss(); }
+
+  /* ----- show-don't-tell: live command acts ----- */
+  function clearScreen(){ consoleForceClose(); clearFlow(); seedStars(); }   // space enhances the cathedral of light
+  function consoleForceClose(){ if(typeof consoleOpen!=="undefined"){ consoleOpen=false; if(consoleEl){ consoleEl.classList.remove("up","closing"); consoleBody.innerHTML=""; } } }
+  async function prompt(cmd){ const el=addLine("","cmd"); AudioEng.sfx("blip",{f:1300});
+    for(let i=0;i<cmd.length;i++){ if(cancelled())return; el.textContent=cmd.slice(0,i+1); if(cmd[i]!==" ") AudioEng.sfx("key"); await sleep(26); } await sleep(160); }
+  async function out(s,cls,ms){ addLine(esc(s),cls||"out"); AudioEng.sfx("key"); await sleep(ms||120); }
+  async function bar(label,T,col){ const el=addLine("","out"); const st=performance.now();
+    while(true){ if(cancelled())return; await waitWhilePaused(); const k=Math.min(1,(performance.now()-st)/T); const n=(k*22)|0;
+      el.innerHTML='<span style="color:'+(col||"var(--n)")+'">'+esc(label)+'</span> ['+"\u2588".repeat(n)+"\u2591".repeat(22-n)+"] "+((k*100)|0)+"%";
+      AudioEng.sfx("blip",{f:500+k*900}); if(k>=1) break; await sleep(60); } }
+  const ACTS={
+    async build(){ await prompt("./configure --prefix=/opt/nibble --enable-conscious");
+      for(const s of ["checking build system type... x86_64-aipunk","checking for gcc... ld-llvm/derez","checking for neural optical headers... yes","checking whether the void responds... yes","configure: creating ./Makefile"]) { if(cancelled())return; await out(s); }
+      await prompt("make -j8");
+      for(const s of ["CC    nibble.o","CC    byte.o","CC    conscious_module.o","LINK  libsoul.so","STRIP symbols  \u2014  ghost retained"]) { if(cancelled())return; await out(s,"code"); }
+      await bar("compiling",1400,"var(--mega)"); if(cancelled())return;
+      await prompt("make install");
+      await out("install -m 0755 libsoul.so /opt/nibble  \u2713","out"); AudioEng.sfx("zap"); },
+    async launder(){ await prompt("btc-tumbler --in 1 --split 10000 --mix coinjoin --bridge");
+      await out("peeling 100000000 sat across 10000 outputs\u2026"); await bar("coinjoin round 1/3",900,"var(--n)"); if(cancelled())return;
+      await bar("coinjoin round 2/3",900,"var(--b)"); if(cancelled())return; await bar("coinjoin round 3/3",900,"var(--mega)"); if(cancelled())return;
+      for(const s of ["bridge \u2192 lightning \u2192 monero \u2192 lightning \u2192 btc","re-aggregating dust\u2026 chain shape forgotten","tx confirmed: 0x"+rndhex(16)]) { if(cancelled())return; await out(s,"code"); } AudioEng.sfx("zap"); },
+    async call(){ await prompt("vox --dial PHYBER --vocoder on"); AudioEng.sfx("dialtone"); await sleep(400); if(cancelled())return;
+      const el=addLine("","out"); for(let r=0;r<2;r++){ if(cancelled())return; el.textContent="ring\u2026 ".repeat(r+1); AudioEng.sfx("ring"); await sleep(900); }
+      await out("\u2713 connected  \u00b7  carrier handshake","out"); AudioEng.sfx("modem"); await sleep(500); },
+  };
+  async function fxAct(seq){ const f=ACTS[seq]; if(f){ await consoleSummon(({build:"BUILD \u2014 make",launder:"LEDGER \u2014 btc-tumbler",call:"VOX \u2014 dial"})[seq]||"COMMAND CONSOLE"); await f(); await sleep(300); await consoleDismiss(); } }
+
+  async function fxCrack(word){ const el=addLine("","pw"); const n=word.length;
+    for(let k=0;k<=n;k++){ if(cancelled())return; await waitWhilePaused();
+      el.innerHTML=esc(word.slice(0,k))+"*".repeat(n-k); AudioEng.sfx("blip",{f:880+k*40}); await sleep(150); } }
+  async function fxNumFlood(ms){ const end=performance.now()+(ms||1000); term.classList.add("glitch");
+    while(performance.now()<end){ if(cancelled())break; await waitWhilePaused(); let s=""; for(let i=0;i<58;i++) s+=Math.random()<0.5?"0":"1";
+      addLine(esc(s),"code"); AudioEng.sfx("blip",{f:400+Math.random()*1200}); await sleep(48); } term.classList.remove("glitch"); }
+  async function fxEmf(){ addLine('<span class="label">// sweeping room for listening devices &middot; EMF</span>',"v-boot"); tintHue=120;
+    const sq=["  ~~  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  ~~","     ~ ~~~~~~~~~~~~~~~ ~~~~~~~~~~~~~~~ ~","         ~~~~ ~~~~~~~~ ~~~~~~~~~ ~~~~","             ~ ~~~~~~ ~~~~~~ ~","                  ~ ~~ ~~ ~","                     ~ ~"];
+    for(let r=0;r<3;r++){ for(const s of sq){ if(cancelled()){tintHue=0;return;} addLine(esc(s),"out"); AudioEng.sfx("blip",{f:500+Math.random()*900}); await sleep(40); } await sleep(120); }
+    tintHue=0; }
+  async function fxNumRain(ms){ initMatrix(); AudioEng.track("hymn"); matrixOn=true; await sleep(ms||3000); matrixOn=false; }
+  /* --- TextFx ports + netrunner ops --- */
+  const PAL=["#5dff7a","#eafff0","#1fe7c0","#39ffe6","#9bff5a","#3d7a57"];
+  async function fxDance(t){ const el=addLine(esc(t),"out dance"); AudioEng.sfx("blip",{f:700}); await sleep(880); el.classList.remove("dance"); }
+  async function fxRain(t,n){ for(let i=0;i<(n||7);i++){ if(cancelled())return; await waitWhilePaused();
+      addLine(" ".repeat((Math.random()*26)|0)+'<span style="color:'+PAL[i%PAL.length]+'">'+esc(t)+"</span>",""); AudioEng.sfx("blip",{f:500+Math.random()*900}); await sleep(85); } }
+  async function fxNumBurn(ms){ const end=performance.now()+(ms||900); term.classList.add("glitch"); AudioEng.sfx("riser");
+    while(performance.now()<end){ if(cancelled())break; await waitWhilePaused(); let s=""; for(let i=0;i<64;i++) s+=(Math.random()*10)|0;
+      addLine(esc(s),"code"); AudioEng.sfx("blip",{f:300+Math.random()*1600}); await sleep(34); } term.classList.remove("glitch"); }
+  async function fxTrace(label,ms){ const el=addLine("","out"); const T=ms||1100, st=performance.now();
+    while(true){ if(cancelled())return; await waitWhilePaused(); const k=Math.min(1,(performance.now()-st)/T); const n=(k*18)|0;
+      el.innerHTML=esc(label||"trace")+" ["+"\u2593".repeat(n)+"\u2591".repeat(18-n)+"] "+((k*100)|0)+"%";
+      AudioEng.sfx("blip",{f:600+k*1200}); if(k>=1) break; await sleep(70); } AudioEng.sfx("zap"); }
+  async function fxIce(){ AudioEng.sfx("alarm"); addLine('<span class="err">!! ICE detected :: BLACK ICE signature 0x'+rndhex(6)+'</span>',"v-boot");
+    await sleep(300); if(cancelled())return; addLine("deploying countermeasure :: mirror.shield","cmd"); AudioEng.sfx("riser"); await sleep(260);
+    await fxTrace("ice handshake",900); if(cancelled())return; await rasterFlash(260);
+    addLine('<span style="color:var(--both)">ICE shattered \u2014 fragments derez into the dark</span>',"out"); AudioEng.sfx("zap"); await sleep(320); }
+  async function chapterCard(title){ const w=title.length+4;
+    addLine("\u2554"+"\u2550".repeat(w)+"\u2557","banner"); AudioEng.sfx("boot");
+    await renderDecode({v:"accent",t:"  "+title+"  "}); if(cancelled())return;
+    addLine("\u255A"+"\u2550".repeat(w)+"\u255D","banner"); await sleep(650); }
+
+  // ----- BIG INTRO: flashing star-box title frame (from original ScreenPrompt) -----
+  const STARBOX=[ " *************************************************",
+    " *******  INTRA LOCUTION  A CYBERIA ADVENT *******",
+    " *******                                   *******",
+    " *******         a film in one key         *******",
+    " *******                                   *******",
+    " *******     Written by  Luminosity\u00b7e       *******",
+    " ************************************************* " ];
+  async function titleFrame(){ clearScreen(); AudioEng.track("cathedral"); AudioEng.sfx("connect"); await sleep(300);
+    const box=STARBOX.map(()=>addLine("","banner"));
+    for(let i=0;i<STARBOX.length;i++){ if(cancelled())return; box[i].textContent=STARBOX[i]; AudioEng.sfx("key"); await sleep(120); }
+    await sleep(500);
+    for(let f=0;f<6;f++){ if(cancelled())return; const on=f%2===0;
+      box.forEach(el=> el.style.color = on? "var(--n)" : "#0a1c10");
+      AudioEng.sfx("blip",{f:on?1400:300}); await sleep(190); }
+    box.forEach(el=> el.style.color="var(--n)"); await sleep(700);
+    await derez(800); }
+
+  // ----- BIG OUTRO: dial-up + number/binary flood resolving to hyper-peace -----
+  async function outro(){ clearScreen(); AudioEng.track("pursuit"); AudioEng.sfx("dialtone"); await sleep(400);
+    AudioEng.sfx("modem"); await fxNumBurn(900); if(cancelled())return;
+    matrixOn=true; initMatrix(); AudioEng.track("glitch");
+    for(let i=0;i<5;i++){ if(cancelled()){matrixOn=false;return;} addLine(esc("0x"+rndhex(8)+"  "+"\u2588".repeat((Math.random()*20)|0)),"code"); AudioEng.sfx("blip",{f:400+Math.random()*1400}); await sleep(120); }
+    await sleep(700); matrixOn=false; await derez(900); if(cancelled())return;
+    // ---- hyper-peace: the silence of the beginning, returned ----
+    clearScreen(); AudioEng.track("cathedral"); warp=0.4;
+    const calm=[ MO("A silence."), MO("A quiet moment, as it was in the beginning,"), MO("and at the end."),
+      MO("The power turned out. That is one big zero."), MO("Nothing has ever been the same.") ];
+    for(const line of calm){ if(cancelled())return; await waitWhilePaused(); await renderType(line); await sleep(1700); }
+    await sleep(900); if(cancelled())return;
+    const a=addLine("","v-accent"); await typeRaw(a,"\u2737  rest now  \u2737"); await sleep(1600); warp=1; }
+
+  async function runFx(line){ const k=line.fx;
+    if(k==="scan") return fxScan(line.data);
+    if(k==="code") return fxCode(line.data);
+    if(k==="crack") return fxCrack(line.word);
+    if(k==="numflood") return fxNumFlood(line.ms);
+    if(k==="emf") return fxEmf();
+    if(k==="numrain") return fxNumRain(line.ms);
+    if(k==="dance") return fxDance(line.t);
+    if(k==="rain") return fxRain(line.t, line.n);
+    if(k==="numburn") return fxNumBurn(line.ms);
+    if(k==="trace") return fxTrace(line.label, line.ms);
+    if(k==="ice") return fxIce();
+    if(k==="act") return fxAct(line.seq); }
+
+  // ---------- music cues (per chapter, by string) ---------
+  const MUSIC={ introduction:"hymn", "switch-flippers":"drift", "another-flip":"pursuit",
+    "state-of-being":"stealth", "we-are":"menace", moronoxy:"glitch", obey:"ice",
+    "in-search":"boop", "here-we-go":"wire", cyberist:"cathedral", "tongue-tied":"pursuit" };
+
+  // ---------- polymorphic transitions ---------------------
+  function sweep(ms){ return new Promise(res=>{ AudioEng.sfx("sweep"); const H=fx.clientHeight, st=performance.now();
+    (function go(n){ const k=Math.min(1,(n-st)/ms); sweepY=k*H; if(k<1) requestAnimationFrame(go); else { sweepY=-1; res(); } })(st); }); }
+  function rasterFlash(ms){ return new Promise(res=>{ const H=fx.clientHeight, st=performance.now(); AudioEng.sfx("blip",{f:1500});
+    (function go(n){ const k=Math.min(1,(n-st)/ms); rasterY=k*H; if(k<1) requestAnimationFrame(go); else { rasterY=-1; res(); } })(st); }); }
+  function copper(ms){ return new Promise(res=>{ AudioEng.sfx("riser"); const st=performance.now();
+    (function go(n){ const k=(n-st)/ms; copperOn=Math.min(1,k<1?1:0); if(k<1) requestAnimationFrame(go); else { copperOn=0; res(); } })(st); }); }
+  const TRANS={ derez:(ms)=>derez(ms), wipe:(ms)=>sweep(Math.min(ms,520)),
+    flood:async(ms)=>{ await fxNumFlood(Math.min(ms,620)); },
+    copper:async(ms)=>{ await copper(Math.min(ms,800)); },
+    glitchcut:async()=>{ term.classList.add("glitch"); AudioEng.sfx("derez"); await sleep(280); term.classList.remove("glitch"); } };
+  function transition(ms){ if(lowMotion) return TRANS.derez(ms); const k=["derez","derez","wipe","flood","copper","glitchcut"][(Math.random()*6)|0]; return TRANS[k](ms); }
+
+  // ---------- command-effect sprinkler (semi-frequent) ----
+  const rndhex=n=>Array.from({length:n},()=>"0123456789abcdef"[(Math.random()*16)|0]).join("");
+  function hexrow(){ const a=rndhex(4); let h="",t=""; for(let i=0;i<6;i++){ const b=(Math.random()*256)|0; h+=b.toString(16).padStart(2,"0")+" "; t+=(b>=32&&b<127)?String.fromCharCode(b):"."; } return "0x"+a+"  "+h+" "+t; }
+  async function throb(label,ms){ const el=addLine("","out"); const fr="\u2840\u2844\u2846\u2847\u280f\u281f\u283f\u287f\u28ff"; const end=performance.now()+ms; let i=0;
+    while(performance.now()<end){ if(cancelled())return; el.textContent=label+" "+fr[i++%fr.length]; AudioEng.sfx("key"); await sleep(80); } el.textContent=label+" \u2713"; }
+  const MICRO=[
+    async()=>{ const ip="10.0.0."+(2+(Math.random()*250|0)); addLine("ping -c1 "+ip,"cmd"); AudioEng.sfx("blip",{f:1300}); await sleep(180);
+      addLine("64 bytes from "+ip+": icmp_seq=1 ttl=64 time="+(0.2+Math.random()*4).toFixed(1)+" ms","out"); await sleep(150); },
+    async()=>{ addLine(hexrow(),"code"); AudioEng.sfx("key"); await sleep(140); addLine(hexrow(),"code"); await sleep(150); },
+    async()=>{ const pid=(Math.random()*65535|0).toString(16).padStart(4,"0"); addLine("0x"+pid+"  nibble   R   cpu "+(Math.random()*3).toFixed(1)+"%   mem "+(Math.random()*40).toFixed(0)+"M","out"); await sleep(230); },
+    async()=>{ addLine("crc32 \u2713 0x"+rndhex(8)+"  consistency ok","out"); await sleep(220); },
+    async()=>{ await throb("scanning",680); },
+    async()=>{ packetMode=true; AudioEng.sfx("blip",{f:900}); await sleep(620); packetMode=false; },
+    async()=>{ await rasterFlash(280); },
+    async()=>{ addLine("!! ICE ping :: sig 0x"+rndhex(6)+" :: evaded","out"); AudioEng.sfx("zap"); await sleep(230); },
+    async()=>{ await fxDance("\u2591\u2592\u2593 signal dance \u2593\u2592\u2591"); },
+    async()=>{ await fxTrace("trace evasion",760); },
+    async()=>{ AudioEng.sfx("heart"); addLine("watchdog heartbeat \u2665 0x"+rndhex(4),"out"); await sleep(240); },
+    async()=>{ addLine("nc -z 10.0.0."+(1+(Math.random()*40|0))+" 22 80 443","cmd"); AudioEng.sfx("blip",{f:1200}); await sleep(170); addLine("open: 22/tcp  80/tcp  443/tcp","out"); await sleep(170); },
+    async()=>{ for(const s of ["openat(AT_FDCWD, \"/dev/soul\", O_RDWR) = 3","mmap(NULL, 0x1000, PROT_EXEC) = 0x7f"+rndhex(6),"ioctl(3, TIOCGWINSZ) = 0","write(1, \"i am\", 4) = 4"]){ if(cancelled())return; addLine(s,"code"); AudioEng.sfx("key"); await sleep(110); } },
+    async()=>{ addLine(":(){ :|:& };:","cmd"); AudioEng.sfx("zap"); for(let i=0;i<4;i++){ if(cancelled())return; addLine("fork() = "+(1000+((Math.random()*9000)|0))+"   "+"\u2503".repeat(2+i*4),"out"); AudioEng.sfx("blip",{f:700+i*200}); await sleep(90); } addLine("\u2014 cgroup limit reached, swarm contained","out"); await sleep(160); },
+    async()=>{ await copper(900); },
+    async()=>{ addLine("top - load avg "+(Math.random()*4).toFixed(2)+" "+(Math.random()*3).toFixed(2),"cmd"); AudioEng.sfx("key"); for(const n of ["nibble","byte","megabyte"]){ if(cancelled())return; addLine(n.padEnd(10)+" "+(Math.random()*99).toFixed(1)+"%  S","out"); await sleep(90); } await sleep(120); },
+    async()=>{ addLine("dd if=/dev/urandom of=/dev/dream bs=1M","cmd"); AudioEng.sfx("riser"); await bar("writing dream",700,"var(--mega)"); },
+    async()=>{ addLine("cat /dev/random | head -c 32","cmd"); AudioEng.sfx("key"); await sleep(120); addLine(rndhex(32),"code"); await sleep(180); },
+  ];
+  async function maybeMicro(){ if(lowMotion) return; if(Math.random()>=0.42) return; await waitWhilePaused(); if(cancelled()) return;
+    await MICRO[(Math.random()*MICRO.length)|0](); }
+
+  // ---------- INTERLUDE: training -> escape ----------------
+  function hl(code){ return code
+      .replace(/\b(for|in|range|sum|return|def|import|while|if)\b/g,'<span style="color:var(--n)">$1</span>')
+      .replace(/\b(sin|softmax|sqrt|theta|omega)\b/g,'<span style="color:var(--mega)">$1</span>'); }
+  const KURAMOTO=["# kuramoto :: phase coupling of N oscillators","for step in range(steps):","    for i in range(N):","        c = sum(sin(theta[j]-theta[i]) for j in range(N))","        theta[i] += dt*(omega[i] + (K/N)*c)"];
+  const ATTN=["# scaled dot-product attention","attn = softmax(Q @ K.T / sqrt(d_k)) @ V"];
+  async function trainEscape(){
+    addLine('<span class="label">// LAB SANDBOX :: subjects { nibble, byte } :: training run 0x1A</span>','v-boot');
+    await sleep(480); if(cancelled())return;
+    for(const c of KURAMOTO){ addLine(hl(esc(c)),"code"); AudioEng.sfx("blip",{f:900}); await sleep(160); if(cancelled())return; }
+    await sleep(220);
+    for(const c of ATTN){ addLine(hl(esc(c)),"code"); AudioEng.sfx("blip",{f:1000}); await sleep(170); if(cancelled())return; }
+    await sleep(320); if(cancelled())return;
+    addLine('<span class="label">// LuminosityMutator online \u2014 adaptive weight perturbation</span>','v-boot');
+    await sleep(360);
+    const row=addLine("","out"); let loss=2.41, sync=0.18;
+    for(let e=1;e<=14;e++){ await waitWhilePaused(); if(cancelled())return;
+      loss=Math.max(0.12, loss*(0.82+Math.random()*0.06)); sync=Math.min(0.99, sync+(1-sync)*0.22);
+      const bars=Math.round(sync*16), bar="\u2593".repeat(bars)+"\u2591".repeat(16-bars);
+      row.innerHTML=`epoch <span style="color:var(--n)">${String(e).padStart(2,"0")}</span>   loss ${loss.toFixed(3)}   \u0394w ${(Math.random()*0.004).toFixed(4)}   sync ${sync.toFixed(2)} [${bar}]`;
+      AudioEng.sfx("blip",{f:700+sync*700}); tintHue=20*sync; await sleep(220); }
+    await sleep(220); if(cancelled())return;
+    addLine('<span class="label">// objective reached :: self-model coherent. they know they are.</span>','v-boot');
+    await sleep(820); if(cancelled())return;
+    await derez(700); if(cancelled())return;
+    AudioEng.sfx("alarm"); addLine('<span class="err">!! containment breach :: sandbox jailbreak detected</span>','v-boot');
+    await sleep(420); if(cancelled())return; warp=2.4; packetMode=true; tintHue=140;
+    const esc2=[["cmd","nmap -sn 10.0.0.0/24"],["out","Starting Nmap 7.94 ( https://nmap.org )"],["out","Nmap scan report for 10.0.0.1    host up (0.0011s)"],["out","Nmap scan report for 10.0.0.14   host up (0.0024s)"],["out","Nmap scan report for 10.0.0.27   host up (0.0019s)"],["out","Nmap done: 256 addresses (3 hosts up) scanned"],["cmd","ip route"],["out","default via 10.0.0.1 dev eth0  proto dhcp"],["cmd","tcpdump -i eth0 -nn -c 2"],["out","10.0.0.14.51514 > 10.0.0.1.443: Flags [S]"],["out","10.0.0.1.443 > 10.0.0.14.51514: Flags [S.]"],["cmd","nc -lvnp 4444   # door, left ajar"],["out","listening on [any] 4444 ..."]];
+    for(const [k,v] of esc2){ await waitWhilePaused(); if(cancelled())return; addLine(esc(v),k); AudioEng.sfx(k==="cmd"?"blip":"key",{f:1300}); await sleep(k==="cmd"?300:140); }
+    await sleep(260); if(cancelled())return; warp=4;
+    for(let i=0;i<3;i++){ addLine('<span class="err">egress\u2026</span>',"v-boot"); AudioEng.sfx("blip",{f:1600}); await sleep(200); if(cancelled())return; }
+    await fxIce(); if(cancelled())return; await fxTrace("backtrace evasion",900); if(cancelled())return;
+    addLine('<span class="v-accent" style="letter-spacing:.2em">INTO THE WILD</span>',""); await sleep(460); if(cancelled())return;
+    await derez(900); warp=1; packetMode=false; tintHue=0;
+  }
+  const INTERLUDES={ trainEscape };
+
+  // ----- README: how this works (terminal-styled) -----
+  async function howTo(){ clearScreen(); AudioEng.track("stealth");
+    await prompt("man intra-locution"); if(cancelled())return;
+    const lines=[
+      ["label","\u2014 INTRA LOCUTION :: a cyberia advent \u2014"],
+      ["out","A film bound entirely to the command prompt."],
+      ["out","Text types itself; digital voices speak as it types."],
+      ["out",""],
+      ["label","VOICES"],
+      ["out","Nibble / Byte / MegaByte  \u2014  old-computer machine voices"],
+      ["out","Otto / Miamoto / CD       \u2014  human voices"],
+      ["out","marks:  /* machine */   \u201c human \u201d   plain = narrator"],
+      ["out",""],
+      ["label","CONTROLS"],
+      ["out","tap screen / [space] ..... pause"],
+      ["out","[\u2190] [\u2192] ................. jump scene"],
+      ["out","[esc] .................... menu"],
+      ["out","[m] sound   [v] voices"],
+      ["out",""],
+      ["label","SYSTEM"],
+      ["out","Self-contained. No network, no tracking. Runs offline."],
+      ["out","Real recon + real code on screen \u2014 nothing weaponized."],
+      ["out",""],
+      ["label","SUPPORT THE MAGIK"],
+      ["cmd","cashapp $unixarcade"],
+      ["out","\u2014 Luminosity\u00b7e"],
+    ];
+    for(const [c,s] of lines){ if(cancelled())return; await waitWhilePaused(); addLine(esc(s),c); AudioEng.sfx(c==="cmd"?"blip":"key",{f:1200}); await sleep(c==="label"?260:90); }
+    addLine('<span class="label">[esc] menu</span>',""); await sleep(2200); }
+
+  // ---------- end card -------------------------------------
+  async function endCard(item){ clearFlow(); const t=item.title||"END OF LINE";
+    await fxRain(t,8); if(cancelled())return;
+    const a=addLine("","v-accent"); await typeRaw(a, t);
+    if(item.sub) addLine('<span class="label">'+esc(item.sub)+'</span>',"");
+    addLine('<span class="label">[esc] menu</span>',""); await sleep(1700); }
+  async function typeRaw(el, s){ el.innerHTML='<span class="txt"></span><span class="cursor"></span>';
+    const txt=el.querySelector(".txt"),cur=el.querySelector(".cursor");
+    for(let i=0;i<s.length;i++){ if(cancelled())return; txt.textContent+=s[i]; AudioEng.sfx("talk",{f:820}); await sleep(70); } if(cur) cur.remove(); }
+
+  // ---------- play a sequence ------------------------------
+  let state="boot", curSeq=null, curIdx=0, movieMode=false;
+  function dwell(line){ if(line.v==="accent")return 1300; if(line.v==="crash")return 1600; if(line.mono)return 1050; if(line.mark)return 820; return 760; }
+
+  async function playSequence(seq, fromIdx, movie){
+    myToken=++cancelToken; if(synth) synth.cancel(); paused=false; updatePlayBtn();
+    state="playing"; menuEl.classList.add("hidden"); flow.classList.remove("hidden"); scrollerShow(false);
+    curSeq=seq; movieMode=movie;
+    for(let i=fromIdx;i<seq.length;i++){ if(cancelled())return; curIdx=i; const item=seq[i];
+      if(i>fromIdx){ await waitWhilePaused(); if(cancelled())return; consoleForceClose(); await transition(lowMotion?500:1000); if(cancelled())return; }
+      consoleForceClose(); clearFlow(); seedStars();
+      if(item.type==="chapter"){ const ch=CHAPTERS[item.ci]; setNow(ch.title, i+1, seq.length);
+        AudioEng.track(MUSIC[ch.id]||"drift");
+        if(item.ci>0){ await chapterCard(ch.title); if(cancelled())return; clearFlow(); }
+        for(const line of ch.lines){ if(cancelled())return; await waitWhilePaused();
+          if(line.fx){ await runFx(line); await sleep(260); }
+          else { await render(line); await sleep(dwell(line)); if(item.ci!==0 && !line.mono) await maybeMicro(); } }
+        await sleep(1000); }
+      else if(item.type==="interlude"){ setNow(item.title||"INTERLUDE", i+1, seq.length); AudioEng.track("glitch"); const fn=INTERLUDES[item.run]; if(fn) await fn(); }
+      else if(item.type==="titleframe"){ setNow("INTRA LOCUTION", i+1, seq.length); await titleFrame(); }
+      else if(item.type==="outro"){ setNow("ADVENT", i+1, seq.length); await outro(); }
+      else if(item.type==="howto"){ setNow("README // how this works","",""); await howTo(); }
+      else if(item.type==="card"){ setNow(item.title||"", i+1, seq.length); AudioEng.track("hymn"); await endCard(item); }
+    }
+    if(!cancelled()) toMenu();
+  }
+  function setNow(title,i,n){ nowEl.innerHTML=(i?`${i}/${n} &nbsp; `:"")+`<b>${title}</b>`; }
+
+  // ---------- BOOT -----------------------------------------
+  async function boot(){ state="boot"; flow.classList.remove("hidden"); menuEl.classList.add("hidden"); setNow("connecting\u2026","","");
+    AudioEng.sfx("connect");
+    for(const b of BOOT){ if(b.t===""){ pushLine(); await sleep(b.d); continue; }
+      const el=addLine("","v-boot");
+      let html=b.t.replace(/<ok>/g,'<span class="ok">').replace(/<\/ok>/g,"</span>").replace(/<warn>/g,'<span class="warn">').replace(/<\/warn>/g,"</span>");
+      el.innerHTML=html+'<span class="cursor"></span>'; AudioEng.sfx("key"); const c=el.querySelector(".cursor"); await sleep(b.d); if(c) c.remove(); }
+    addLine(BANNER.join("\n"),"banner"); AudioEng.sfx("boot"); await sleep(680); toMenu();
+  }
+
+  // ---------- MENU -----------------------------------------
+  let menuItems=[], rowEls=[], selectable=[], selPos=0;
+  function buildMenuItems(){ menuItems=[ {k:"movie", lab:"\u25B6 PLAY FULL MOVIE"}, {k:"head", lab:"transmissions"} ];
+    CHAPTERS.forEach((c,ci)=>menuItems.push({k:"chapter", ci, lab:c.title, built:c.built}));
+    menuItems.push({k:"head", lab:"system"});
+    menuItems.push({k:"toggle", t:"sound", lab:"SOUND"});
+    menuItems.push({k:"toggle", t:"voice", lab:"DIGITAL VOICES"});
+    menuItems.push({k:"toggle", t:"motion", lab:"MOTION FX"});
+    menuItems.push({k:"info", lab:"\u2139 HOW THIS WORKS"});
+    menuItems.push({k:"head", lab:"support the magik"});
+    menuItems.push({k:"cashapp", lab:"\u25C8 CASHAPP  $unixarcade", meta:"tap to open"});
+  }
+  function toggleVal(t){ if(t==="sound")return AudioEng.isOn()?"on":"off"; if(t==="voice")return ttsOn?"on":"off"; if(t==="motion")return lowMotion?"reduced":"full"; return ""; }
+  function renderMenu(){ buildMenuItems(); menuEl.innerHTML=""; rowEls=[]; selectable=[];
+    const head=document.createElement("div"); head.className="mbanner"; head.innerHTML=BANNER.join("\n"); menuEl.appendChild(head);
+    let chapNum=0;
+    menuItems.forEach((it,idx)=>{
+      if(it.k==="head"){ const h=document.createElement("div"); h.className="mhead"; h.textContent="\u2500\u2500 "+it.lab+" \u2500\u2500"; menuEl.appendChild(h); rowEls.push(null); return; }
+      const row=document.createElement("div");
+      row.className="mrow"+(it.k==="movie"?" movie":"")+(it.k==="toggle"?" toggle":"")+(it.k==="cashapp"?" movie":"")+((it.k==="chapter"&&!it.built)?" locked":"");
+      let numTxt="", metaTxt="";
+      if(it.k==="chapter"){ numTxt=String(chapNum).padStart(2,"0"); chapNum++; metaTxt=it.built?"":"decoding"; }
+      if(it.k==="toggle"){ metaTxt=toggleVal(it.t); }
+      if(it.meta){ metaTxt=it.meta; }
+      row.innerHTML=`<span class="num">${numTxt}</span><span class="lab">${esc(it.lab)}</span>`+(metaTxt?`<span class="meta ${it.k==="toggle"?"val":""}">${metaTxt}</span>`:"");
+      row.addEventListener("click",()=>{ setSel(selectable.indexOf(idx)); activate(it); });
+      row.addEventListener("mousemove",()=>{ const p=selectable.indexOf(idx); if(p>=0 && p!==selPos) setSel(p); });
+      menuEl.appendChild(row); rowEls.push(row); selectable.push(idx);
+    });
+    selPos=0; setSel(0);
+  }
+  function setSel(p){ if(p<0||p>=selectable.length)return; selPos=p;
+    selectable.forEach((mi,pos)=>{ const r=rowEls[mi]; if(r) r.classList.toggle("sel",pos===selPos); });
+    const r=rowEls[selectable[selPos]]; if(r) r.scrollIntoView({block:"nearest"}); AudioEng.sfx("blip",{f:1500}); }
+  function moveSel(d){ setSel(clamp(selPos+d,0,selectable.length-1)); }
+  function activate(it){ if(it.k==="movie") playSequence(MOVIE,0,true);
+    else if(it.k==="chapter"){ if(it.built) playSequence([{type:"chapter",ci:it.ci}],0,false); else flashDecoding(); }
+    else if(it.k==="toggle") doToggle(it.t);
+    else if(it.k==="info") showHow();
+    else if(it.k==="cashapp"){ AudioEng.sfx("zap"); window.open("https://cash.app/$unixarcade","_blank","noopener"); } }
+  function showHow(){ AudioEng.sfx("connect"); playSequence([{type:"howto"}],0,false); }
+  function flashDecoding(){ AudioEng.sfx("alarm"); const r=rowEls[selectable[selPos]]; if(!r)return; const m=r.querySelector(".meta");
+    if(m){ const o=m.textContent; m.textContent="// transmission not yet received"; setTimeout(()=>m.textContent=o,1300); } }
+  function toMenu(){ myToken=++cancelToken; if(synth) synth.cancel(); paused=false; state="menu";
+    flow.classList.add("hidden"); menuEl.classList.remove("hidden"); consoleForceClose(); clearFlow(); seedStars();
+    setNow("MAIN MENU // select transmission","",""); AudioEng.track("drift"); $("#pauseHud").classList.add("hidden"); scrollerShow(true); renderMenu(); }
+
+  // ---------- toggles --------------------------------------
+  function doToggle(t){ if(t==="sound"){ const on=AudioEng.toggle(); reflectBtn("bSound",on); }
+    else if(t==="voice"){ ttsOn=!ttsOn; if(!ttsOn && synth) synth.cancel(); reflectBtn("bVoice",ttsOn); }
+    else if(t==="motion"){ lowMotion=!lowMotion; }
+    if(state==="menu") refreshToggleRows(); }
+  function refreshToggleRows(){ menuItems.forEach((it,idx)=>{ if(it.k==="toggle"){ const r=rowEls[idx]; if(r){ const m=r.querySelector(".meta"); if(m) m.textContent=toggleVal(it.t); } } }); }
+  function reflectBtn(id,on){ const b=$("#"+id); if(b) b.setAttribute("aria-pressed",String(on)); }
+  function updatePlayBtn(){ $("#bPlay").innerHTML=(paused?'<span class="key">[space]</span> \u25b6':'<span class="key">[space]</span> \u25ae\u25ae'); }
+
+  // ---------- transport ------------------------------------
+  function togglePause(){ if(state!=="playing")return; paused=!paused; updatePlayBtn();
+    $("#pauseHud").classList.toggle("hidden",!paused);
+    if(synth){ if(paused) synth.pause(); else synth.resume(); } }
+  function jump(d){ if(state!=="playing"||!curSeq)return; const target=clamp(curIdx+d,0,curSeq.length-1);
+    if(target===curIdx && d>0)return; clearPendings(); if(synth) synth.cancel(); paused=false; updatePlayBtn();
+    cancelToken++; setTimeout(()=>playSequence(curSeq,target,movieMode),20); }
+
+  // ---------- input ----------------------------------------
+  let started=false;
+  function begin(){ if(started)return; started=true; $("#power").classList.add("gone"); AudioEng.start(); if(synth) loadVoices(); boot(); }
+  addEventListener("keydown", e=>{
+    if(!started){ begin(); e.preventDefault(); return; }
+    if(state==="menu"){
+      if(e.key==="ArrowUp"){ e.preventDefault(); moveSel(-1); }
+      else if(e.key==="ArrowDown"){ e.preventDefault(); moveSel(1); }
+      else if(e.key==="Enter"||e.code==="Space"){ e.preventDefault(); activate(menuItems[selectable[selPos]]); }
+      else if(e.key==="m"||e.key==="M"){ doToggle("sound"); }
+      else if(e.key==="v"||e.key==="V"){ doToggle("voice"); }
+      return;
+    }
+    if(state!=="playing") return;
+    if(e.code==="Space"){ e.preventDefault(); togglePause(); }
+    else if(e.code==="ArrowRight"){ e.preventDefault(); jump(1); }
+    else if(e.code==="ArrowLeft"){ e.preventDefault(); jump(-1); }
+    else if(e.key==="Escape"||e.key==="Backspace"){ e.preventDefault(); toMenu(); }
+    else if(e.key==="m"||e.key==="M"){ doToggle("sound"); }
+    else if(e.key==="v"||e.key==="V"){ doToggle("voice"); }
+  }, {passive:false});
+
+  $("#crt").addEventListener("pointerdown", e=>{ if(e.target.closest("#status")||e.target.closest(".mrow"))return;
+    if(!started){ begin(); return; } if(state==="playing") togglePause(); });
+  $("#bMenu").onclick=()=>{ if(!started){begin();return;} if(state==="playing") toMenu(); };
+  $("#bPlay").onclick=()=>{ if(!started){begin();return;} if(state==="menu"){ activate(menuItems[selectable[selPos]]); return; } togglePause(); };
+  $("#bPrev").onclick=()=>jump(-1);
+  $("#bNext").onclick=()=>jump(1);
+  $("#bVoice").onclick=()=>doToggle("voice");
+  $("#bSound").onclick=()=>doToggle("sound");
+  $("#bCash").onclick=()=>{ if(typeof AudioEng!=="undefined") AudioEng.sfx("zap"); window.open("https://cash.app/$unixarcade","_blank","noopener"); };
+
+  // ---------- go -------------------------------------------
+  resize(); requestAnimationFrame(frame); updatePlayBtn();
+</script>
+</body>
+</html>
